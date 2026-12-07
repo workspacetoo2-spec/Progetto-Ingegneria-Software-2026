@@ -1,0 +1,9 @@
+PROJECT_NAME           = "ProgettoIngSoftware2026"
+OUTPUT_DIRECTORY       = documenti/doxygen
+INPUT                  = src/main/java
+RECURSIVE              = YES
+FILE_PATTERNS          = *.java
+EXTRACT_ALL            = YES
+JAVADOC_AUTOBRIEF      = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO

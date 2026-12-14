@@ -4,38 +4,108 @@
  */
 package ProgettoIngSoftware2026.controllers;
 
-/**
- *
- * @brief class aulaedidialogcontroller
- */
-public class AulaEditDialogController {
+import ProgettoIngSoftware2026.entita.Aula;
+import java.net.URL;
+import java.util.List;
+import java.util.ResourceBundle;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.TextField;
+
+public class AulaEditDialogController implements Initializable {
+
+    @FXML private TextField AEDcodicefld;
+    @FXML private TextField AEDnomefld;
+    @FXML private TextField AEDedificiofld;
+    @FXML private TextField AEDpianofld;
+    @FXML private TextField AEDcapienzafld;
+
     private Aula aula;
-/**
- *
- * @brief initialize
- */
-    public void initialize() {
+    private List<Aula> auleEsistenti;
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+    }
+
+    public void setAuleEsistenti(List<Aula> auleEsistenti) {
+        this.auleEsistenti = auleEsistenti;
     }
 
     public void setAula(Aula aula) {
         this.aula = aula;
+        if (aula == null) {
+            AEDcodicefld.setText("");
+            AEDcodicefld.setDisable(false);
+            AEDnomefld.setText("");
+            AEDedificiofld.setText("");
+            AEDpianofld.setText("");
+            AEDcapienzafld.setText("");
+        } else {
+            AEDcodicefld.setText(aula.getCodice());
+            AEDcodicefld.setDisable(true);
+            AEDnomefld.setText(aula.getNome());
+            AEDedificiofld.setText(aula.getEdificio());
+            AEDpianofld.setText(aula.getPiano());
+            AEDcapienzafld.setText(String.valueOf(aula.getCapienza()));
+        }
     }
-/**
- *
- * @brief metodo salva scheda 
- */
-    public void handleSalva() {
+
+    public Aula getAula() {
+        return aula;
     }
-/**
- *
- * @brief metodo check compilazione scheda
- */
-    public boolean isInputValido() {
-    }
-/**
- *
- * @brief metodo gestione click ok
- */
-    public boolean isOkClicked() {
+
+    public boolean salvaSeValido() {
+        String errorMessage = "";
+
+        String codice = AEDcodicefld.getText() != null ? AEDcodicefld.getText().trim() : "";
+        String nome = AEDnomefld.getText() != null ? AEDnomefld.getText().trim() : "";
+        String edificio = AEDedificiofld.getText() != null ? AEDedificiofld.getText().trim() : "";
+        String piano = AEDpianofld.getText() != null ? AEDpianofld.getText().trim() : "";
+        String capStr = AEDcapienzafld.getText() != null ? AEDcapienzafld.getText().trim() : "";
+
+        if (codice.isEmpty()) errorMessage += "Codice non valido!\n";
+        if (nome.isEmpty()) errorMessage += "Nome non valido!\n";
+        if (edificio.isEmpty()) errorMessage += "Edificio non valido!\n";
+        if (piano.isEmpty()) errorMessage += "Piano non valido!\n";
+
+        if (!AEDcodicefld.isDisabled() && auleEsistenti != null) {
+            for (Aula a : auleEsistenti) {
+                if (a.getCodice() != null && a.getCodice().equalsIgnoreCase(codice)) {
+                    errorMessage += "Esiste già un'aula con codice " + codice + "!\n";
+                    break;
+                }
+            }
+        }
+
+        int capienza = 0;
+        try {
+            capienza = Integer.parseInt(capStr);
+            if (capienza <= 0) {
+                errorMessage += "La capienza deve essere maggiore di 0!\n";
+            }
+        } catch (NumberFormatException e) {
+            errorMessage += "Capienza deve essere un numero!\n";
+        }
+
+        if (!errorMessage.isEmpty()) {
+            Alert alert = new Alert(AlertType.ERROR);
+            alert.setTitle("Campi non validi");
+            alert.setHeaderText(null);
+            alert.setContentText(errorMessage);
+            alert.showAndWait();
+            return false;
+        }
+
+        if (aula == null) {
+            aula = new Aula(codice, nome, edificio, piano, capienza);
+        } else {
+            aula.setNome(nome);
+            aula.setEdificio(edificio);
+            aula.setPiano(piano);
+            aula.setCapienza(capienza);
+        }
+        return true;
     }
 }

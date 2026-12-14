@@ -4,44 +4,219 @@
  */
 package ProgettoIngSoftware2026.controllers;
 
-/**
- *
- * @brief gestioneprenotazionecontroller
- */
-public class GestionePrenotazioniController {
-    private ArchivioPrenotazioni archivioPrenotazioni;
-/**
- *
- * @brief  metodo initialize
- */
-    public void initialize() {
+import com.Archivio;
+import ProgettoIngSoftware2026.entita.Prenotazione;
+import java.io.IOException;
+import java.net.URL;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Optional;
+import java.util.ResourceBundle;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+
+public class GestionePrenotazioniController implements Initializable {
+
+    @FXML private TableView<Prenotazione> tablePrenotazioni;
+    @FXML private TableColumn<Prenotazione, String> GPmailclm;
+    @FXML private TableColumn<Prenotazione, String> GPcodiceclm;
+    @FXML private TableColumn<Prenotazione, String> GPattivitaclm;
+    @FXML private TableColumn<Prenotazione, String> GPdescrizioneclm;
+    @FXML private TableColumn<Prenotazione, LocalDate> GPdatebegclm;
+    @FXML private TableColumn<Prenotazione, LocalDate> GPdatefinclm;
+    @FXML private TableColumn<Prenotazione, LocalTime> GPhourbegclm;
+    @FXML private TableColumn<Prenotazione, LocalTime> GPhourfinclm;
+
+    private MainControllerViewController mainController;
+    private Archivio archivio;
+
+    private final ObservableList<Prenotazione> masterData = FXCollections.observableArrayList();
+    private FilteredList<Prenotazione> filteredData;
+    private String filtroAttivo = "AULA";
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        GPmailclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmailDocente()));
+        GPcodiceclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCodiceAula()));
+        GPattivitaclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getAttivita()));
+        GPdescrizioneclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getDescrizione()));
+        GPdatebegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataInizio()));
+        GPdatefinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataFine()));
+        GPhourbegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraInizio()));
+        GPhourfinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraFine()));
+
+        tablePrenotazioni.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        filteredData = new FilteredList<>(masterData, p -> true);
+        SortedList<Prenotazione> sortedData = new SortedList<>(filteredData);
+        sortedData.comparatorProperty().bind(tablePrenotazioni.comparatorProperty());
+        tablePrenotazioni.setItems(sortedData);
+
+        GPdatebegclm.setSortType(TableColumn.SortType.ASCENDING);
+        GPhourbegclm.setSortType(TableColumn.SortType.ASCENDING);
+        tablePrenotazioni.getSortOrder().addAll(GPdatebegclm, GPhourbegclm);
     }
 
-    public List<Prenotazione> handleRicerca(String filtro, String keyword) {
-        return new ArrayList<>();
+    public void setMainController(MainControllerViewController mainController) {
+        this.mainController = mainController;
+        this.archivio = mainController.getArchivio();
+
+        masterData.setAll(archivio.getPrenotazioniArchivio().getLista());
+        tablePrenotazioni.sort();
+
+        configuraBarraRicerca();
+        configuraBottoni();
     }
-/**
- *
- * @brief  metodo gestisce crea prenotazioni
- */
-    public void handleCreaPrenotazione() {
+
+    private void configuraBarraRicerca() {
+        TextField searchBar = mainController.getHMsearchbar();
+        MenuButton tendina = mainController.getHMsearchtendina();
+
+        filtroAttivo = "AULA";
+        tendina.setText("Aula");
+
+        MenuItem itemAula = new MenuItem("Aula");
+        MenuItem itemDocente = new MenuItem("Docente");
+
+        itemAula.setOnAction(e -> {
+            filtroAttivo = "AULA";
+            tendina.setText("Aula");
+            filtraPrenotazioni(searchBar.getText());
+        });
+
+        itemDocente.setOnAction(e -> {
+            filtroAttivo = "DOCENTE";
+            tendina.setText("Docente");
+            filtraPrenotazioni(searchBar.getText());
+        });
+
+        tendina.getItems().setAll(itemAula, itemDocente);
+        tendina.setDisable(false);
+
+        searchBar.setDisable(false);
+        searchBar.clear();
+        searchBar.setOnKeyReleased(e -> filtraPrenotazioni(searchBar.getText()));
     }
-/**
- *
- * @brief  metodo elimina prenotazione
- */
-    public void handleEliminaPrenotazione() {
+
+    private void configuraBottoni() {
+        Button btnCrea = mainController.getHMbuttoncrea();
+        Button btnModifica = mainController.getHMbuttonmodifica();
+        Button btnElimina = mainController.getHMbuttonelimina();
+
+        btnCrea.setDisable(false);
+        btnModifica.setDisable(false);
+        btnElimina.setDisable(false);
+
+        btnCrea.setOnAction(e -> handleCreaPrenotazione());
+        btnModifica.setOnAction(e -> handleModificaPrenotazione());
+        btnElimina.setOnAction(e -> handleEliminaPrenotazione());
     }
-/**
- *
- * @brief  metodo rivisualizzazione lista
- */
-    public void refresh() {
+
+    private void filtraPrenotazioni(String testo) {
+        String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
+
+        filteredData.setPredicate(p -> {
+            if (cerca.isEmpty()) return true;
+            if ("DOCENTE".equals(filtroAttivo)) {
+                return p.getEmailDocente() != null && p.getEmailDocente().toLowerCase().contains(cerca);
+            } else {
+                return p.getCodiceAula() != null && p.getCodiceAula().toLowerCase().contains(cerca);
+            }
+        });
     }
-/**
- *
- * @brief  metodo mostra elenco
- */
-    public void mostraElenco(List<Prenotazione> lista) {
+
+    private void handleCreaPrenotazione() {
+        apriDialogPrenotazione(null);
+    }
+
+    private void handleModificaPrenotazione() {
+        Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            mostraAvviso("Nessuna selezione", "Seleziona una prenotazione da modificare.");
+            return;
+        }
+        apriDialogPrenotazione(selezionata);
+    }
+
+    private void apriDialogPrenotazione(Prenotazione prenotazione) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/classibiblioteca/views/schedaprenotazione.fxml"));
+            DialogPane pane = loader.load();
+
+            SchedaPrenotazioneController controller = loader.getController();
+            controller.setArchivio(archivio);
+            controller.setPrenotazione(prenotazione);
+
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.setDialogPane(pane);
+            dialog.setTitle(prenotazione == null ? "Nuova Prenotazione" : "Modifica Prenotazione");
+
+            Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
+            btnOk.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+                if (!controller.salvaSeValido()) {
+                    event.consume();
+                }
+            });
+
+            Optional<ButtonType> result = dialog.showAndWait();
+            if (result.isPresent() && result.get() == ButtonType.OK) {
+                if (prenotazione == null) {
+                    Prenotazione nuova = controller.getPrenotazione();
+                    archivio.getPrenotazioniArchivio().getLista().add(nuova);
+                    masterData.add(nuova);
+                }
+                tablePrenotazioni.sort();
+                tablePrenotazioni.refresh();
+                mainController.salvaArchivioSistema();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostraAvviso("Errore", "Impossibile aprire la scheda prenotazione.");
+        }
+    }
+
+    private void handleEliminaPrenotazione() {
+        Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            mostraAvviso("Nessuna selezione", "Seleziona una prenotazione da eliminare.");
+            return;
+        }
+
+        archivio.getPrenotazioniArchivio().getLista().remove(selezionata);
+        masterData.remove(selezionata);
+        mainController.salvaArchivioSistema();
+
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Eliminazione forzata");
+        alert.setHeaderText("Prenotazione eliminata forzatamente");
+        alert.setContentText("La prenotazione legata all'aula " + selezionata.getCodiceAula()
+                + " e al docente " + selezionata.getEmailDocente() + " è stata rimossa.");
+        alert.showAndWait();
+    }
+
+    private void mostraAvviso(String titolo, String msg) {
+        Alert alert = new Alert(AlertType.WARNING);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
     }
 }

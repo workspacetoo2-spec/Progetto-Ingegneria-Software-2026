@@ -4,54 +4,256 @@
  */
 package ProgettoIngSoftware2026.controllers;
 
-/**
- *
- * @brief maincontrollerviewcontroller 
- */
-public class MainControllerViewController {
+import com.Archivio;
+import ProgettoIngSoftware2026.entita.Aula;
+import ProgettoIngSoftware2026.entita.Prenotazione;
+import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Path;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.ResourceBundle;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+
+public class MainControllerViewController implements Initializable {
+
+    @FXML private BorderPane mainBorderPane;
+
+    @FXML private Button HMgestioneDOCbutton;
+    @FXML private Button HMgestioneAULAbutton;
+    @FXML private Button HMgestionePRENbutton;
+
+    @FXML private TextField HMsearchbar;
+    @FXML private MenuButton HMsearchtendina;
+
+    @FXML private TableView<Prenotazione> tableAuleLibere;
+    @FXML private TableColumn<Prenotazione, LocalDate> HMdatebegclm;
+    @FXML private TableColumn<Prenotazione, LocalDate> HMdatefinclm;
+    @FXML private TableColumn<Prenotazione, LocalTime> HMhourbegclm;
+    @FXML private TableColumn<Prenotazione, LocalTime> HMhourfinclm;
+    @FXML private TableColumn<Prenotazione, String> HMaulaclm;
+    @FXML private TableColumn<Prenotazione, String> HMdocenticlm;
+
+    @FXML private Button HMcercalibbutton;
+    @FXML private DatePicker HMdatapickinizio;
+    @FXML private DatePicker HMdatapickfine;
+    @FXML private Spinner<Integer> HMhourpickinizio;
+    @FXML private Spinner<Integer> HMhourpickfine;
+
+    @FXML private Button HMbuttoncrea;
+    @FXML private Button HMbuttonmodifica;
+    @FXML private Button HMbuttonelimina;
+
     private Archivio archivio;
-/**
- *
- * @brief  metodo initialize
- */
-    public void initialize() {
-    }
-/**
- *
- * @brief  passa gesetione prenotazioni
- */
-    public void showGestionePrenotazioni() {
-    }
-/**
- *
- * @brief  passa gestione aule
- */
-    public void showGestioneAule() {
-    }
-/**
- *
- * @brief  passa gestione docenti
- */
-    public void showGestioneDocenti() {
+    private Path savePath;
+    private Parent vistaRicercaCenter;
+    private String vistaCorrente = "RICERCA";
+
+    private ObservableList<Prenotazione> righeRisultati;
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        HMhourpickinizio.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 23, 9));
+        HMhourpickfine.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 23, 11));
+        HMdatapickinizio.setValue(LocalDate.now());
+        HMdatapickfine.setValue(LocalDate.now());
+
+        HMdatebegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataInizio()));
+        HMdatefinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataFine()));
+        HMhourbegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraInizio()));
+        HMhourfinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraFine()));
+        HMaulaclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCodiceAula()));
+        HMdocenticlm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmailDocente()));
+
+        righeRisultati = FXCollections.observableArrayList();
+        tableAuleLibere.setItems(righeRisultati);
+        vistaRicercaCenter = mainBorderPane.getCenter();
+
+        // In maincontrollerview ricerca e pulsanti CRUD partono disabilitati
+        HMsearchbar.setDisable(true);
+        HMsearchtendina.setDisable(true);
+        HMbuttoncrea.setDisable(true);
+        HMbuttonmodifica.setDisable(true);
+        HMbuttonelimina.setDisable(true);
     }
 
-    public void handleSalva() {
+    public void setArchivio(Archivio archivio) {
+        this.archivio = archivio;
     }
 
-    public void handleCarica() {
-    }
-/**
- *
- * @brief  metodo get archivio
- */
     public Archivio getArchivio() {
         return archivio;
     }
-/**
- *
- * @brief  metodo set archivio
- */
-    public void setArchivio(Archivio archivio) {
-        this.archivio = archivio;
+
+    public void setSavePath(Path savePath) {
+        this.savePath = savePath;
+    }
+
+    public Path getSavePath() {
+        return savePath;
+    }
+
+    public TextField getHMsearchbar() { return HMsearchbar; }
+    public MenuButton getHMsearchtendina() { return HMsearchtendina; }
+    public Button getHMbuttoncrea() { return HMbuttoncrea; }
+    public Button getHMbuttonmodifica() { return HMbuttonmodifica; }
+    public Button getHMbuttonelimina() { return HMbuttonelimina; }
+
+    public void salvaArchivioSistema() {
+        if (archivio == null) return;
+        try {
+            archivio.salvaDefault();
+        } catch (IOException e) {
+            mostraErrore("Errore salvataggio", "Salvataggio archivio fallito: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleCercaAuleLibere(ActionEvent event) {
+        if (archivio == null) {
+            mostraErrore("Archivio non caricato", "Archivio non disponibile.");
+            return;
+        }
+
+        mainBorderPane.setCenter(vistaRicercaCenter);
+        vistaCorrente = "RICERCA";
+        HMsearchbar.setDisable(true);
+        HMsearchtendina.setDisable(true);
+        HMbuttoncrea.setDisable(true);
+        HMbuttonmodifica.setDisable(true);
+        HMbuttonelimina.setDisable(true);
+
+        LocalDate beg = HMdatapickinizio.getValue();
+        LocalDate fin = HMdatapickfine.getValue();
+        if (beg == null || fin == null) {
+            mostraErrore("Date mancanti", "Seleziona data inizio e data fine.");
+            return;
+        }
+        if (fin.isBefore(beg)) {
+            mostraErrore("Intervallo non valido", "La data fine non può essere precedente alla data inizio.");
+            return;
+        }
+
+        int hBeg = HMhourpickinizio.getValue();
+        int hFin = HMhourpickfine.getValue();
+        if (hBeg >= hFin) {
+            mostraErrore("Orario non valido", "L'ora di inizio deve essere precedente all'ora di fine.");
+            return;
+        }
+
+        LocalTime oraBeg = LocalTime.of(hBeg, 0);
+        LocalTime oraFin = LocalTime.of(hFin, 0);
+
+        List<LocalDate> dateDaControllare = new ArrayList<>();
+        if (beg.equals(fin)) {
+            dateDaControllare.add(beg);
+        } else {
+            DayOfWeek giornoSettimana = beg.getDayOfWeek();
+            for (LocalDate d = beg; !d.isAfter(fin); d = d.plusWeeks(1)) {
+                if (d.getDayOfWeek() == giornoSettimana) {
+                    dateDaControllare.add(d);
+                }
+            }
+        }
+
+        List<Prenotazione> libereTrovate = new ArrayList<>();
+        for (LocalDate d : dateDaControllare) {
+            for (Aula aula : archivio.getAuleArchivio().getLista()) {
+                boolean occupata = false;
+                for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
+                    if (p.siSovrappone(aula.getCodice(), d, oraBeg, oraFin)) {
+                        occupata = true;
+                        break;
+                    }
+                }
+                if (!occupata) {
+                    // Senza prenotazione: emailDocente vuoto ("") e singola data d
+                    libereTrovate.add(new Prenotazione(
+                            "", aula.getCodice(), "", "", d, d, oraBeg, oraFin, false
+                    ));
+                }
+            }
+        }
+
+        libereTrovate.sort(
+                Comparator.comparing(Prenotazione::getDataInizio)
+                          .thenComparing(Prenotazione::getOraInizio)
+                          .thenComparing(Prenotazione::getCodiceAula, String.CASE_INSENSITIVE_ORDER)
+                          .thenComparing(Prenotazione::getEmailDocente, String.CASE_INSENSITIVE_ORDER)
+        );
+
+        righeRisultati.setAll(libereTrovate);
+    }
+
+    @FXML
+    private void handleApriGestioneDocenti(ActionEvent event) {
+        caricaVista("/classibiblioteca/views/gestionedocenti.fxml", "DOCENTI");
+    }
+
+    @FXML
+    private void handleApriGestioneAule(ActionEvent event) {
+        caricaVista("/classibiblioteca/views/gestioneaule.fxml", "AULE");
+    }
+
+    @FXML
+    private void handleApriGestionePrenotazioni(ActionEvent event) {
+        caricaVista("/classibiblioteca/views/gestioneprenotazione.fxml", "PRENOTAZIONI");
+    }
+
+    private void caricaVista(String fxmlPath, String tipo) {
+        try {
+            URL url = getClass().getResource(fxmlPath);
+            if (url == null) {
+                mostraErrore("File non trovato", "Impossibile trovare " + fxmlPath);
+                return;
+            }
+            FXMLLoader loader = new FXMLLoader(url);
+            Parent root = loader.load();
+            mainBorderPane.setCenter(root);
+            vistaCorrente = tipo;
+
+            Object ctrl = loader.getController();
+            if (ctrl instanceof GestioneAuleController) {
+                ((GestioneAuleController) ctrl).setMainController(this);
+            } else if (ctrl instanceof GestioneDocentiController) {
+                ((GestioneDocentiController) ctrl).setMainController(this);
+            } else if (ctrl instanceof GestionePrenotazioniController) {
+                ((GestionePrenotazioniController) ctrl).setMainController(this);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostraErrore("Errore caricamento", "Impossibile aprire la vista.");
+        }
+    }
+
+    private void mostraErrore(String titolo, String messaggio) {
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+        alert.showAndWait();
     }
 }

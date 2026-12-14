@@ -4,52 +4,209 @@
  */
 package ProgettoIngSoftware2026.controllers;
 
-/**
- *
- * @brief schedaprenotazionecontroller
- */
-public class SchedaPrenotazioneController {
-    private Prenotazione prenotazioneCreata;
-/**
- *
- * @brief  intiliaze
- */
-    public void initialize() {
+import com.Archivio;
+import ProgettoIngSoftware2026.entita.Aula;
+import ProgettoIngSoftware2026.entita.Docente;
+import ProgettoIngSoftware2026.entita.Prenotazione;
+import java.net.URL;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ResourceBundle;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TextField;
+
+public class SchedaPrenotazioneController implements Initializable {
+
+    @FXML private TextField SPmailfld;
+    @FXML private TextField SPcodicefld;
+    @FXML private TextField SPattivitafld;
+    @FXML private TextField SPpianofld;
+    @FXML private DatePicker SPdatapickbeg;
+    @FXML private Spinner<Integer> SPhourpickbeg;
+    @FXML private DatePicker SPdatapickfin;
+    @FXML private Spinner<Integer> SPhourpickfin;
+    @FXML private RadioButton SPradioricorr;
+
+    private Archivio archivio;
+    private Prenotazione prenotazione;
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        SPhourpickbeg.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 23, 9));
+        SPhourpickfin.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 23, 11));
+
+        SPdatapickbeg.setValue(LocalDate.now());
+        SPdatapickfin.setValue(LocalDate.now());
+        SPdatapickfin.setDisable(true);
+
+        SPradioricorr.setOnAction(e -> {
+            boolean ricorrente = SPradioricorr.isSelected();
+            SPdatapickfin.setDisable(!ricorrente);
+            if (!ricorrente && SPdatapickbeg.getValue() != null) {
+                SPdatapickfin.setValue(SPdatapickbeg.getValue());
+            }
+        });
+
+        SPdatapickbeg.setOnAction(e -> {
+            if (!SPradioricorr.isSelected() && SPdatapickbeg.getValue() != null) {
+                SPdatapickfin.setValue(SPdatapickbeg.getValue());
+            }
+        });
     }
 
-    public void initData() {
-    }
-/**
- *
- * @brief  metodo gestione conferma
- */
-    public void handleConferma() {
-    }
-/**
- *
- * @brief  metodo verifica di codice docente
- */
-    public boolean verificaCodiceDocente() {
-    }
-/**
- *
- * @brief  metodo verifica di codice aula
- */
-    public boolean verificaCodiceAula() {
-    }
-/**
- *
- * @brief  metodo verifica conflitti prenotazioni
- */
-    public boolean verificaPrenotazioniConflittuali() {
+    public void setArchivio(Archivio archivio) {
+        this.archivio = archivio;
     }
 
-    public Prenotazione creaPrenotazione() {
+    public void setPrenotazione(Prenotazione p) {
+        this.prenotazione = p;
+        if (p == null) {
+            SPmailfld.setText("");
+            SPcodicefld.setText("");
+            SPattivitafld.setText("");
+            SPpianofld.setText("");
+            SPdatapickbeg.setValue(LocalDate.now());
+            SPdatapickfin.setValue(LocalDate.now());
+            SPradioricorr.setSelected(false);
+            SPdatapickfin.setDisable(true);
+            SPhourpickbeg.getValueFactory().setValue(9);
+            SPhourpickfin.getValueFactory().setValue(11);
+        } else {
+            SPmailfld.setText(p.getEmailDocente());
+            SPcodicefld.setText(p.getCodiceAula());
+            SPattivitafld.setText(p.getAttivita());
+            SPpianofld.setText(p.getDescrizione());
+            SPdatapickbeg.setValue(p.getDataInizio());
+            SPdatapickfin.setValue(p.getDataFine() != null ? p.getDataFine() : p.getDataInizio());
+            SPradioricorr.setSelected(p.isRicorrenzaSettimanale());
+            SPdatapickfin.setDisable(!p.isRicorrenzaSettimanale());
+            if (p.getOraInizio() != null) SPhourpickbeg.getValueFactory().setValue(p.getOraInizio().getHour());
+            if (p.getOraFine() != null) SPhourpickfin.getValueFactory().setValue(p.getOraFine().getHour());
+        }
     }
-/**
- *
- * @brief  metodo se ok cliccato
- */
-    public boolean isOkClicked() {
+
+    public Prenotazione getPrenotazione() {
+        return prenotazione;
+    }
+
+    public boolean salvaSeValido() {
+        String email = SPmailfld.getText() != null ? SPmailfld.getText().trim() : "";
+        String codice = SPcodicefld.getText() != null ? SPcodicefld.getText().trim() : "";
+        String attivita = SPattivitafld.getText() != null ? SPattivitafld.getText().trim() : "";
+        String descrizione = SPpianofld.getText() != null ? SPpianofld.getText().trim() : "";
+        LocalDate dataBeg = SPdatapickbeg.getValue();
+        boolean ricorrente = SPradioricorr.isSelected();
+        LocalDate dataFin = ricorrente ? SPdatapickfin.getValue() : dataBeg;
+
+        if (email.isEmpty() || codice.isEmpty() || attivita.isEmpty() || dataBeg == null || dataFin == null) {
+            mostraErrore("Compila E-mail, Codice aula, Attività e Data.");
+            return false;
+        }
+
+        // Controllo docente esistente e metodo isEmailValida() dell'entità
+        Docente docenteTrovato = null;
+        for (Docente d : archivio.getDocentiArchivio().getLista()) {
+            if (d.getEmail() != null && d.getEmail().equalsIgnoreCase(email)) {
+                docenteTrovato = d;
+                break;
+            }
+        }
+        if (docenteTrovato == null || !docenteTrovato.isEmailValida()) {
+            mostraErrore("Docente non trovato o e-mail non valida (" + Docente.DOMINIO_DOCENTI + ").");
+            return false;
+        }
+
+        // Controllo aula esistente e metodo isCodiceValido() dell'entità
+        Aula aulaTrovata = null;
+        for (Aula a : archivio.getAuleArchivio().getLista()) {
+            if (a.getCodice() != null && a.getCodice().equalsIgnoreCase(codice)) {
+                aulaTrovata = a;
+                break;
+            }
+        }
+        if (aulaTrovata == null || !aulaTrovata.isCodiceValido()) {
+            mostraErrore("Codice aula non trovato in archivio.");
+            return false;
+        }
+
+        if (dataFin.isBefore(dataBeg)) {
+            mostraErrore("La data fine non può essere precedente alla data inizio.");
+            return false;
+        }
+
+        if (!ricorrente && !dataFin.equals(dataBeg)) {
+            mostraErrore("Senza ricorrenza settimanale, la data fine deve essere uguale alla data inizio.");
+            return false;
+        }
+
+        int hBeg = SPhourpickbeg.getValue();
+        int hFin = SPhourpickfin.getValue();
+        if (hBeg >= hFin) {
+            mostraErrore("L'ora di inizio deve essere precedente all'ora di fine.");
+            return false;
+        }
+
+        LocalTime oraBeg = LocalTime.of(hBeg, 0);
+        LocalTime oraFin = LocalTime.of(hFin, 0);
+
+        // Controllo sovrapposizione: data singola oppure stesso giorno della settimana fino a dataFin
+        if (!ricorrente) {
+            if (esisteSovrapposizione(aulaTrovata.getCodice(), dataBeg, oraBeg, oraFin)) {
+                mostraErrore("L'aula è già occupata in quella data e fascia oraria.");
+                return false;
+            }
+        } else {
+            DayOfWeek giorno = dataBeg.getDayOfWeek();
+            for (LocalDate d = dataBeg; !d.isAfter(dataFin); d = d.plusWeeks(1)) {
+                if (d.getDayOfWeek() == giorno && esisteSovrapposizione(aulaTrovata.getCodice(), d, oraBeg, oraFin)) {
+                    mostraErrore("Sovrapposizione rilevata in data " + d + " per l'aula " + aulaTrovata.getCodice() + ".");
+                    return false;
+                }
+            }
+        }
+
+        if (prenotazione == null) {
+            prenotazione = new Prenotazione(
+                    docenteTrovato.getEmail(), aulaTrovata.getCodice(), attivita, descrizione,
+                    dataBeg, dataFin, oraBeg, oraFin, ricorrente
+            );
+        } else {
+            prenotazione.setEmailDocente(docenteTrovato.getEmail());
+            prenotazione.setCodiceAula(aulaTrovata.getCodice());
+            prenotazione.setAttivita(attivita);
+            prenotazione.setDescrizione(descrizione);
+            prenotazione.setDataInizio(dataBeg);
+            prenotazione.setDataFine(dataFin);
+            prenotazione.setOraInizio(oraBeg);
+            prenotazione.setOraFine(oraFin);
+            prenotazione.setRicorrenzaSettimanale(ricorrente);
+        }
+        return true;
+    }
+
+    private boolean esisteSovrapposizione(String codiceAula, LocalDate data, LocalTime oraBeg, LocalTime oraFin) {
+        for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
+            if (p == prenotazione) continue;
+            if (p.siSovrappone(codiceAula, data, oraBeg, oraFin)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void mostraErrore(String msg) {
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Errore prenotazione");
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
     }
 }

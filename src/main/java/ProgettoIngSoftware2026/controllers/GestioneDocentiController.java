@@ -4,38 +4,227 @@
  */
 package ProgettoIngSoftware2026.controllers;
 
-/**
- *
- * @brief gestionedocenticontroller
- */
-public class GestioneDocentiController {
-    private ArchivioDocenti archivioDocenti;
-/**
- *
- * @brief  initialize
- */
-    public void initialize() {
+import com.Archivio;
+import ProgettoIngSoftware2026.entita.Docente;
+import ProgettoIngSoftware2026.entita.Prenotazione;
+import java.io.IOException;
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.ResourceBundle;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+
+public class GestioneDocentiController implements Initializable {
+
+    @FXML private TableView<Docente> tableDocenti;
+    @FXML private TableColumn<Docente, String> GDcognomeclm;
+    @FXML private TableColumn<Docente, String> GDnomeclm;
+    @FXML private TableColumn<Docente, String> GDmailclm;
+
+    private MainControllerViewController mainController;
+    private Archivio archivio;
+
+    private final ObservableList<Docente> masterData = FXCollections.observableArrayList();
+    private FilteredList<Docente> filteredData;
+    private String filtroAttivo = "COGNOME";
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        GDcognomeclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCognome()));
+        GDnomeclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getNome()));
+        GDmailclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmail()));
+
+        tableDocenti.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        filteredData = new FilteredList<>(masterData, p -> true);
+        SortedList<Docente> sortedData = new SortedList<>(filteredData);
+        sortedData.comparatorProperty().bind(tableDocenti.comparatorProperty());
+        tableDocenti.setItems(sortedData);
+
+        GDcognomeclm.setSortType(TableColumn.SortType.ASCENDING);
+        GDnomeclm.setSortType(TableColumn.SortType.ASCENDING);
+        tableDocenti.getSortOrder().addAll(GDcognomeclm, GDnomeclm);
     }
 
-    public List<Docente> handleRicercaDocenti(String filtro, String keyword) {
-        return new ArrayList<>();
+    public void setMainController(MainControllerViewController mainController) {
+        this.mainController = mainController;
+        this.archivio = mainController.getArchivio();
+
+        masterData.setAll(archivio.getDocentiArchivio().getLista());
+        tableDocenti.sort();
+
+        configuraBarraRicerca();
+        configuraBottoni();
     }
-/**
- *
- * @brief  metodo gestione aggiunta docente
- */
-    public void handleAggiungiDocente() {
+
+    private void configuraBarraRicerca() {
+        TextField searchBar = mainController.getHMsearchbar();
+        MenuButton tendina = mainController.getHMsearchtendina();
+
+        filtroAttivo = "COGNOME";
+        tendina.setText("Cognome");
+
+        MenuItem itemCognome = new MenuItem("Cognome");
+        MenuItem itemEmail = new MenuItem("E-mail");
+
+        itemCognome.setOnAction(e -> {
+            filtroAttivo = "COGNOME";
+            tendina.setText("Cognome");
+            filtraDocenti(searchBar.getText());
+        });
+
+        itemEmail.setOnAction(e -> {
+            filtroAttivo = "EMAIL";
+            tendina.setText("E-mail");
+            filtraDocenti(searchBar.getText());
+        });
+
+        tendina.getItems().setAll(itemCognome, itemEmail);
+        tendina.setDisable(false);
+
+        searchBar.setDisable(false);
+        searchBar.clear();
+        searchBar.setOnKeyReleased(e -> filtraDocenti(searchBar.getText()));
     }
-/**
- *
- * @brief  metodo modifica docente
- */
-    public void handleModificaDocente() {
+
+    private void configuraBottoni() {
+        Button btnCrea = mainController.getHMbuttoncrea();
+        Button btnModifica = mainController.getHMbuttonmodifica();
+        Button btnElimina = mainController.getHMbuttonelimina();
+
+        btnCrea.setDisable(false);
+        btnModifica.setDisable(false);
+        btnElimina.setDisable(false);
+
+        btnCrea.setOnAction(e -> handleCreaDocente());
+        btnModifica.setOnAction(e -> handleModificaDocente());
+        btnElimina.setOnAction(e -> handleEliminaDocente());
     }
-/**
- *
- * @brief  metodo mostra elenco
- */
-    public void mostraElencoDocenti(List<Docente> listaDocenti) {
+
+    private void filtraDocenti(String testo) {
+        String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
+
+        filteredData.setPredicate(docente -> {
+            if (cerca.isEmpty()) return true;
+            if ("EMAIL".equals(filtroAttivo)) {
+                return docente.getEmail() != null && docente.getEmail().toLowerCase().contains(cerca);
+            } else {
+                return docente.getCognome() != null && docente.getCognome().toLowerCase().contains(cerca);
+            }
+        });
+    }
+
+    private void handleCreaDocente() {
+        apriDialogDocente(null);
+    }
+
+    private void handleModificaDocente() {
+        Docente selezionato = tableDocenti.getSelectionModel().getSelectedItem();
+        if (selezionato == null) {
+            mostraAvviso("Nessuna selezione", "Seleziona un docente da modificare.");
+            return;
+        }
+        apriDialogDocente(selezionato);
+    }
+
+    private void apriDialogDocente(Docente docente) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/classibiblioteca/views/docenteeditdialog.fxml"));
+            DialogPane pane = loader.load();
+
+            DocenteEditDialogController controller = loader.getController();
+            controller.setDocentiEsistenti(archivio.getDocentiArchivio().getLista());
+            controller.setDocente(docente);
+
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.setDialogPane(pane);
+            dialog.setTitle(docente == null ? "Nuovo Docente" : "Modifica Docente");
+
+            Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
+            btnOk.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+                if (!controller.salvaSeValido()) {
+                    event.consume();
+                }
+            });
+
+            Optional<ButtonType> result = dialog.showAndWait();
+            if (result.isPresent() && result.get() == ButtonType.OK) {
+                if (docente == null) {
+                    Docente nuovo = controller.getDocente();
+                    archivio.getDocentiArchivio().getLista().add(nuovo);
+                    masterData.add(nuovo);
+                }
+                tableDocenti.sort();
+                tableDocenti.refresh();
+                mainController.salvaArchivioSistema();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostraAvviso("Errore", "Impossibile aprire la scheda docente.");
+        }
+    }
+
+    private void handleEliminaDocente() {
+        Docente selezionato = tableDocenti.getSelectionModel().getSelectedItem();
+        if (selezionato == null) {
+            mostraAvviso("Nessuna selezione", "Seleziona un docente da eliminare.");
+            return;
+        }
+
+        if (haPrenotazioniInCorso(selezionato.getEmail())) {
+            mostraAvviso("Operazione bloccata", "Impossibile eliminare il docente: ha prenotazioni in corso.");
+            return;
+        }
+
+        Alert conferma = new Alert(AlertType.CONFIRMATION);
+        conferma.setTitle("Conferma eliminazione");
+        conferma.setHeaderText("Eliminare il docente " + selezionato.getCognome() + " " + selezionato.getNome() + "?");
+        conferma.setContentText("L'operazione non è reversibile.");
+
+        Optional<ButtonType> res = conferma.showAndWait();
+        if (res.isPresent() && res.get() == ButtonType.OK) {
+            archivio.getDocentiArchivio().getLista().remove(selezionato);
+            masterData.remove(selezionato);
+            mainController.salvaArchivioSistema();
+        }
+    }
+
+    private boolean haPrenotazioniInCorso(String emailDocente) {
+        LocalDate oggi = LocalDate.now();
+        for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
+            if (p.getEmailDocente() != null && p.getEmailDocente().equalsIgnoreCase(emailDocente)) {
+                LocalDate fine = (p.getDataFine() != null) ? p.getDataFine() : p.getDataInizio();
+                if (fine != null && !fine.isBefore(oggi)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void mostraAvviso(String titolo, String msg) {
+        Alert alert = new Alert(AlertType.WARNING);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
     }
 }

@@ -6,7 +6,7 @@
 
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1">
    <children>
-      <TableView prefHeight="403.0" prefWidth="600.0">
+      <TableView fx:id="GAtableview" prefHeight="403.0" prefWidth="600.0">
          <columns>
             <TableColumn fx:id="GAcodiceclm" prefWidth="75.0" text="Codice" />
             <TableColumn fx:id="GAnomeclm" prefWidth="75.0" text="Nome" />

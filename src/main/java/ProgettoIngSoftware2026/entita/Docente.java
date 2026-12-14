@@ -4,63 +4,44 @@
  */
 package ProgettoIngSoftware2026.entita;
 
-/**
- *
- * @brief entita docente con le descrizioni 
- */
-public class Docente{
-    private final String codiceDocente;
-    private String nome;
+import java.io.Serializable;
+import java.util.Objects;
+
+public class Docente implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+    public static final String DOMINIO_DOCENTI = "@docente.uni.it";
+
     private String cognome;
+    private String nome;
+    private final String email;
 
-    public Docente(String codiceDocente,String nome,String cognome){
-        this.codiceDocente = codiceDocente;
-        this.nome = nome;
+    public Docente(String cognome, String nome, String email) {
         this.cognome = cognome;
+        this.nome = nome;
+        this.email = email;
     }
 
-    public String getCodiceDocente(){ 
-        return codiceDocente; 
+    public String getCognome() { return cognome; }
+    public void setCognome(String cognome) { this.cognome = cognome; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getEmail() { return email; }
+
+    public boolean isEmailValida() {
+        return email != null && email.trim().toLowerCase().endsWith(DOMINIO_DOCENTI);
     }
-    public String getNome(){ 
-        return nome; 
-    }
-    public void setNome(String nome){ 
-        this.nome = nome; 
-    }
-    public String getCognome(){
-        return cognome; 
-    }
-    public void setCognome(String cognome){ 
-        this.cognome = cognome; 
-    }
-/**
- *
- * @brief validifacione codice 
- */
-    public boolean isCodiceDocenteValido(){
-    }
-/**
- *
- * @override metodo confronto equals
- */
+
     @Override
     public boolean equals(Object o) {
-
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Docente docente = (Docente) o;
+        return Objects.equals(email, docente.email);
     }
-/**
- *
- * @override metodo hash 
- */
+
     @Override
     public int hashCode() {
-    }
-/**
- *
- * @override metodo toString 
- */
-    @Override
-    public String toString() {
-        return "Docente{" + "codiceDocente='" + codiceDocente + '\'' + ", cognome='" + cognome + '\'' + '}';
+        return email != null ? email.hashCode() : 0;
     }
 }

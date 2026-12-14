@@ -41,6 +41,12 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
+/**
+ * @class MainControllerViewController
+ * Controller principale dell'applicazione: gestisce la ricerca delle aule libere,
+ * la navigazione tra le sezioni e il coordinamento con l'archivio.
+ */
+
 public class MainControllerViewController implements Initializable {
 
     @FXML private BorderPane mainBorderPane;
@@ -164,6 +170,10 @@ public class MainControllerViewController implements Initializable {
     public Button getHMbuttonelimina() {
         return HMbuttonelimina;
     }
+    
+    /**
+     * Salva l'archivio su disco tramite il percorso predefinito.
+     */
 
     public void salvaArchivioSistema() {
         if (archivio == null) {
@@ -176,7 +186,9 @@ public class MainControllerViewController implements Initializable {
         }
     }
 
-    // Chiamato dai controller di gestione quando sono attivi per mostrare e abilitare i pulsanti
+    /**
+     * Mostra e abilita pulsanti e barra di ricerca per le viste di gestione.
+     */
     public void mostraControlliGestione() {
         HMbuttoncrea.setVisible(true);
         HMbuttoncrea.setManaged(true);
@@ -193,6 +205,9 @@ public class MainControllerViewController implements Initializable {
         HMsearchbar.setDisable(false);
         HMsearchtendina.setDisable(false);
     }
+    /**
+     * Disabilita pulsanti per CRUD.
+     */
 
     private void nascondiEDisabilitaPulsantiGestione() {
         vistaCorrente = "RICERCA";
@@ -332,6 +347,10 @@ public class MainControllerViewController implements Initializable {
             gestionePrenotazioniController.attivaGestione();
         }
     }
+    
+    /**
+     * carica fxml delle gestionifxml
+     */
 
     private void caricaVista(String fxmlPath, String tipo) {
         try {
@@ -368,6 +387,9 @@ public class MainControllerViewController implements Initializable {
         }
         return null;
     }
+    /**
+     *  gestisce errore display
+     */
 
     private void mostraErrore(String titolo, String messaggio) {
         Alert alert = new Alert(AlertType.ERROR);

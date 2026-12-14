@@ -5,8 +5,8 @@
 package com.main;
 
 /**
- *
- * @author Administrator
+ * @class Launcher
+ * Classe di avvio per lanciare l'applicazione JavaFX senza dipendenze dirette sul classpath.
  */
 public class Launcher {
 

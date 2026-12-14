@@ -33,6 +33,10 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 
+/**
+ * Controller JavaFX per la visualizzazione, ricerca e gestione CRUD dei docenti.
+ */
+
 public class GestioneDocentiController implements Initializable {
 
     @FXML private TableView<Docente> tableDocenti;
@@ -46,6 +50,11 @@ public class GestioneDocentiController implements Initializable {
     private final ObservableList<Docente> masterData = FXCollections.observableArrayList();
     private FilteredList<Docente> filteredData;
     private String filtroAttivo = "COGNOME";
+    /**
+     * Inizializza le colonne della tabella, i filtri e l'ordinamento per cognome e nome.
+     * @param url posizione dell'FXML
+     * @param rb risorse per la localizzazione
+     */
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -69,6 +78,11 @@ public class GestioneDocentiController implements Initializable {
         GDnomeclm.setSortType(TableColumn.SortType.ASCENDING);
         tableDocenti.getSortOrder().addAll(GDcognomeclm, GDnomeclm);
     }
+    
+    /**
+     * Collega il controller principale, carica i docenti dall'archivio e attiva ricerca e pulsanti.
+     * @param mainController controller principale dell'applicazione
+     */
 
     public void setMainController(MainControllerViewController mainController) {
         this.mainController = mainController;
@@ -80,6 +94,12 @@ public class GestioneDocentiController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
+    
+    /**
+     * Filtra la lista dei docenti in base al criterio e al testo di ricerca specificati.
+     * @param criterio criterio di filtro ({@code Cognome} o {@code E-mail})
+     * @param query testo da cercare
+     */
 
     public void applicaFiltroRicerca(String criterio, String query) {
         if ("Cognome".equalsIgnoreCase(criterio)) {
@@ -110,6 +130,10 @@ public class GestioneDocentiController implements Initializable {
             }
         });
     }
+    
+    /**
+     * Configura la barra di ricerca e il menu a tendina dei criteri per i docenti.
+     */
 
     private void configuraBarraRicerca() {
         TextField searchBar = mainController.getHMsearchbar();
@@ -140,6 +164,10 @@ public class GestioneDocentiController implements Initializable {
         searchBar.clear();
         searchBar.setOnKeyReleased(e -> filtraDocenti(searchBar.getText()));
     }
+    
+    /**
+     * Abilita e collega i pulsanti di creazione, modifica ed eliminazione docente.
+     */
 
     private void configuraBottoni() {
         if (mainController == null) {
@@ -157,6 +185,11 @@ public class GestioneDocentiController implements Initializable {
         btnModifica.setOnAction(e -> handleModificaDocente());
         btnElimina.setOnAction(e -> handleEliminaDocente());
     }
+    
+    /**
+     * Aggiorna il predicato di filtro sulla tabella in base al testo digitato.
+     * @param testo stringa di ricerca
+     */
 
     private void filtraDocenti(String testo) {
         String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
@@ -175,6 +208,10 @@ public class GestioneDocentiController implements Initializable {
             }
         });
     }
+    
+    /**
+     * Mostra i controlli di gestione nella vista principale e inizializza ricerca e pulsanti.
+     */
 
     public void attivaGestione() {
         if (mainController == null) {
@@ -184,10 +221,15 @@ public class GestioneDocentiController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
-
+/**
+     * Apre la finestra di dialogo per l'inserimento di un nuovo docente.
+     */
     private void handleCreaDocente() {
         apriDialogDocente(null);
     }
+    /**
+     * Apre la finestra di dialogo per modificare il docente selezionato in tabella.
+     */
 
     private void handleModificaDocente() {
         Docente selezionato = tableDocenti.getSelectionModel().getSelectedItem();
@@ -197,6 +239,11 @@ public class GestioneDocentiController implements Initializable {
         }
         apriDialogDocente(selezionato);
     }
+    
+    /**
+     * Carica e mostra la dialog di creazione/modifica docente, salvando su archivio se confermato.
+     * @param docente docente da modificare, oppure {@code null} per crearne uno nuovo
+     */
 
     private void apriDialogDocente(Docente docente) {
         try {
@@ -252,6 +299,10 @@ public class GestioneDocentiController implements Initializable {
             mostraAvviso("Errore", "Impossibile aprire la scheda docente.");
         }
     }
+    
+    /**
+     * Elimina il docente selezionato previa verifica di prenotazioni attive e conferma utente.
+     */
 
     private void handleEliminaDocente() {
         Docente selezionato = tableDocenti.getSelectionModel().getSelectedItem();
@@ -288,6 +339,11 @@ public class GestioneDocentiController implements Initializable {
         }
         return null;
     }
+    /**
+     * Mostra un avviso grafico all'utente.
+     * @param titolo titolo della finestra di avviso
+     * @param msg testo del messaggio
+     */
 
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);

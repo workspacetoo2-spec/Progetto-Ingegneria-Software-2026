@@ -11,6 +11,10 @@ import java.util.Objects;
 import java.util.List;
 import java.util.ArrayList;
 
+/**
+ * @class Prenotazione
+ * Rappresenta una prenotazione di un'aula da parte di un docente, singola o con ricorrenza settimanale.
+ */
 public class Prenotazione implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -24,6 +28,18 @@ public class Prenotazione implements Serializable {
     private LocalTime oraInizio;
     private LocalTime oraFine;
     private boolean ricorrenzaSettimanale;
+    /**
+     * Crea una nuova prenotazione.
+     * @param emailDocente email del docente richiedente
+     * @param codiceAula codice dell'aula prenotata
+     * @param attivita tipologia di attività
+     * @param descrizione note o dettagli aggiuntivi
+     * @param dataInizio data di inizio validità
+     * @param dataFine data di fine validità
+     * @param oraInizio ora di inizio fascia oraria
+     * @param oraFine ora di fine fascia oraria
+     * @param ricorrenzaSettimanale {@code true} se ripetuta ogni settimana fino a {@code dataFine}
+     */
 
     public Prenotazione(String emailDocente, String codiceAula, String attivita, String descrizione,
                         LocalDate dataInizio, LocalDate dataFine, LocalTime oraInizio, LocalTime oraFine,
@@ -58,6 +74,10 @@ public class Prenotazione implements Serializable {
     public boolean isRicorrenzaSettimanale() { return ricorrenzaSettimanale; }
     public void setRicorrenzaSettimanale(boolean ricorrenzaSettimanale) { this.ricorrenzaSettimanale = ricorrenzaSettimanale; }
 
+    /**
+     * Restituisce l'elenco ordinato delle date coperte dalla prenotazione.
+     * @return lista delle date coinvolte
+     */
     public List<LocalDate> getDateCoinvolte() {
     List<LocalDate> date = new ArrayList<>();
     if (dataInizio == null) {
@@ -80,7 +100,11 @@ public class Prenotazione implements Serializable {
     }
     return date;
 }
-    
+    /**
+     * Verifica se la prenotazione occupa la data indicata.
+     * @param dataTarget data da controllare
+     * @return {@code true} se la data rientra nella prenotazione
+     */
     public boolean occupaData(LocalDate dataTarget) {
     if (dataInizio == null || dataTarget == null) {
         return false;
@@ -95,13 +119,19 @@ public class Prenotazione implements Serializable {
     }
 
     if (!ricorrenzaSettimanale) {
-        // Intervallo continuo [dataInizio, fineEffettiva]: include tutti i giorni intermedi
         return true;
     }
 
-    // Ricorrenza settimanale: stesso giorno della settimana da dataInizio fino a fineEffettiva
     return dataTarget.getDayOfWeek() == dataInizio.getDayOfWeek();
 }
+    /**
+     * Verifica la sovrapposizione con un'aula, una data e una fascia oraria.
+     * @param aulaTarget codice dell'aula
+     * @param dataTarget data richiesta
+     * @param inizioTarget ora inizio richiesta
+     * @param fineTarget ora fine richiesta
+     * @return {@code true} se c'è sovrapposizione
+     */
 
     public boolean siSovrappone(String aulaTarget, LocalDate dataTarget, LocalTime inizioTarget, LocalTime fineTarget) {
         if (codiceAula == null || aulaTarget == null || oraInizio == null || oraFine == null) return false;
@@ -109,12 +139,17 @@ public class Prenotazione implements Serializable {
         if (!occupaData(dataTarget)) return false;
         return oraInizio.isBefore(fineTarget) && oraFine.isAfter(inizioTarget);
     }
+    /**
+     * Verifica la sovrapposizione in una data e fascia oraria indipendentemente dall'aula.
+     * @param data data richiesta
+     * @param oraInizioRichiesta ora inizio richiesta
+     * @param oraFineRichiesta ora fine richiesta
+     * @return {@code true} se data e orario si sovrappongono
+     */
     public boolean siSovrapponeInDataEOra(LocalDate data, LocalTime oraInizioRichiesta, LocalTime oraFineRichiesta) {
     if (data == null || oraInizioRichiesta == null || oraFineRichiesta == null) {
         return false;
     }
-
-    // 1. Verifica che la data ricada nei giorni coperti dalla prenotazione
     boolean coinvolgeData = false;
     if (!isRicorrenzaSettimanale()) {
         LocalDate fineEffettiva = (getDataFine() != null) ? getDataFine() : getDataInizio();
@@ -136,7 +171,11 @@ public class Prenotazione implements Serializable {
     // 2. Verifica sovrapposizione tra due intervalli orari: [inizio1, fine1) e [inizio2, fine2)
     return getOraInizio().isBefore(oraFineRichiesta) && oraInizioRichiesta.isBefore(getOraFine());
 }
-
+    /**
+     * Confronta due prenotazioni su aula, docente, data inizio e ora inizio.
+     * @param o oggetto da confrontare
+     * @return {@code true} se coincidenti sui campi chiave
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -147,6 +186,10 @@ public class Prenotazione implements Serializable {
                Objects.equals(dataInizio, that.dataInizio) &&
                Objects.equals(oraInizio, that.oraInizio);
     }
+    /**
+     * Restituisce l'hash calcolato sui campi chiave della prenotazione.
+     * @return codice hash
+     */
 
     @Override
     public int hashCode() {

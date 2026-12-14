@@ -20,6 +20,10 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 
+/**
+ * @class AulaEditDialogController
+ * Controller JavaFX della finestra di creazione e modifica di un'aula.
+ */
 public class AulaEditDialogController implements Initializable {
 
     @FXML private TextField AEDcodicefld;
@@ -35,10 +39,19 @@ public class AulaEditDialogController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
     }
+    /**
+     * Imposta la lista delle aule esistenti per il controllo univocità del codice.
+     * @param auleEsistenti elenco delle aule già presenti
+     */
 
     public void setAuleEsistenti(List<Aula> auleEsistenti) {
         this.auleEsistenti = (auleEsistenti != null) ? auleEsistenti : new ArrayList<>();
     }
+    
+    /**
+     * Prepopola i campi per la modifica o li resetta per una nuova aula.
+     * @param aula aula da modificare, oppure {@code null} per crearne una nuova
+     */
 
     public void setAula(Aula aula) {
         this.aula = aula;
@@ -59,10 +72,18 @@ public class AulaEditDialogController implements Initializable {
             AEDcapienzafld.setText(String.valueOf(aula.getCapienza()));
         }
     }
+    /**
+     * Restituisce l'aula creata o aggiornata.
+     * @return istanza di {@link Aula}
+     */
 
     public Aula getAula() {
         return aula;
     }
+    /**
+     * Indica se l'utente ha confermato e salvato le modifiche.
+     * @return {@code true} se salvato, {@code false} altrimenti
+     */
 
     public boolean isSalvato() {
         return salvato;
@@ -75,6 +96,10 @@ public class AulaEditDialogController implements Initializable {
         AEDcodicefld.getScene().getWindow().hide();
     }
     }
+    /**
+     * Gestisce la chiusura tramite pulsante X marcando l'operazione come non salvata.
+     * @param dialog finestra di dialogo associata
+     */
     
     public void abilitaChiusuraX(Dialog<ButtonType> dialog) {
     DialogPane pane = dialog.getDialogPane();
@@ -95,6 +120,10 @@ public class AulaEditDialogController implements Initializable {
         return buttonType;
     });
 }
+    /**
+     * Valida i campi del form e crea o aggiorna l'oggetto {@link Aula}.
+     * @return {@code true} se i dati sono validi, {@code false} in caso di errore
+     */
 
     public boolean salvaSeValido() {
         StringBuilder errorMessage = new StringBuilder();

@@ -33,6 +33,11 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 
+/**
+ * @class GestioneAulaController
+ * Controller JavaFX per la visualizzazione, ricerca, creazione, modifica ed eliminazione delle aule.
+ */
+
 public class GestioneAuleController implements Initializable {
 
     @FXML private TableView<Aula> tableAule;
@@ -72,6 +77,10 @@ public class GestioneAuleController implements Initializable {
         GAcodiceclm.setSortType(TableColumn.SortType.ASCENDING);
         tableAule.getSortOrder().add(GAcodiceclm);
     }
+    /**
+     * Collega il controller principale e carica la lista iniziale delle aule.
+     * @param mainController controller principale dell'applicazione
+     */
 
     public void setMainController(MainControllerViewController mainController) {
         this.mainController = mainController;
@@ -83,6 +92,10 @@ public class GestioneAuleController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
+    
+    /**
+     * Configura barra di ricerca, menu dei criteri e aggiornamento dinamico del filtro.
+     */
 
     private void configuraBarraRicerca() {
         TextField searchBar = mainController.getHMsearchbar();
@@ -120,6 +133,10 @@ public class GestioneAuleController implements Initializable {
         searchBar.clear();
         searchBar.setOnKeyReleased(e -> filtraAule(searchBar.getText()));
     }
+    
+    /**
+     * Abilita e collega i pulsanti di creazione, modifica ed eliminazione aula.
+     */
 
     private void configuraBottoni() {
         if (mainController == null) {
@@ -137,6 +154,11 @@ public class GestioneAuleController implements Initializable {
         btnModifica.setOnAction(e -> handleModificaAula());
         btnElimina.setOnAction(e -> handleEliminaAula());
     }
+    
+    /**
+     * Filtra le aule in base al testo e al criterio selezionato.
+     * @param testo testo di ricerca inserito dall'utente
+     */
 
     private void filtraAule(String testo) {
         String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
@@ -157,6 +179,10 @@ public class GestioneAuleController implements Initializable {
             }
         });
     }
+    
+    /**
+     * Mostra i controlli di gestione e inizializza ricerca e pulsanti per le aule.
+     */
 
     public void attivaGestione() {
         if (mainController == null) {
@@ -166,10 +192,18 @@ public class GestioneAuleController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
+    
+    /**
+     * Apre la finestra di creazione di una nuova aula.
+     */
 
     private void handleCreaAula() {
         apriDialogAula(null);
     }
+    
+    /**
+     * Apre la finestra di modifica per l'aula selezionata in tabella.
+     */
 
     private void handleModificaAula() {
         Aula selezionata = tableAule.getSelectionModel().getSelectedItem();
@@ -179,6 +213,11 @@ public class GestioneAuleController implements Initializable {
         }
         apriDialogAula(selezionata);
     }
+    
+    /**
+     * Carica e mostra la dialog per creare o modificare un'aula, salvando se confermato.
+     * @param aula aula da modificare, oppure {@code null} per crearne una nuova
+     */
 
     private void apriDialogAula(Aula aula) {
     try {
@@ -224,6 +263,9 @@ public class GestioneAuleController implements Initializable {
         mostraAvviso("Errore", "Impossibile aprire la scheda aula.");
     }
 }
+    /**
+     * Elimina l'aula selezionata previa verifica di prenotazioni attive e conferma.
+     */
 
     private void handleEliminaAula() {
         Aula selezionata = tableAule.getSelectionModel().getSelectedItem();
@@ -260,6 +302,11 @@ public class GestioneAuleController implements Initializable {
         }
         return null;
     }
+    /**
+     * Mostra una finestra di avviso all'utente.
+     * @param titolo titolo dell'avviso
+     * @param msg messaggio da visualizzare
+     */
 
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);

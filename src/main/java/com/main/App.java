@@ -12,16 +12,28 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+/**
+ * @class App
+ * Punto di ingresso JavaFX dell'applicazione con caricamento e salvataggio automatico dell'archivio.
+ */
+
 public class App extends Application {
 
     private static final String FXML_PRINCIPALE = "/views/MainControllerView.fxml";
 
     private Archivio archivio;
-
+    
+    
     @Override
     public void init() {
         this.archivio = caricaArchivioAutomatico();
     }
+    
+    /**
+     * Inizializza il controller principale, la scena e il salvataggio alla chiusura.
+     * @param stage finestra principale dell'applicazione
+     */
+
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -51,6 +63,9 @@ public class App extends Application {
         stage.setOnCloseRequest(event -> salvaArchivioAutomatico());
         stage.show();
     }
+    /**
+     * Esegue il salvataggio finale alla chiusura del ciclo di vita JavaFX.
+     */
 
     @Override
     public void stop() {
@@ -77,6 +92,11 @@ public class App extends Application {
             e.printStackTrace();
         }
     }
+    
+    /**
+     * Avvia l'applicazione JavaFX.
+     * @param args argomenti da riga di comando
+     */
 
     public static void main(String[] args) {
         launch(args);

@@ -20,6 +20,10 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 
+/**
+ * @class DocenteEditDialogController
+ * Controller JavaFX della finestra di creazione e modifica di un docente.
+ */
 public class DocenteEditDialogController implements Initializable {
 
     @FXML private TextField DEDmailfld;
@@ -33,10 +37,19 @@ public class DocenteEditDialogController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
     }
+    /**
+     * Imposta la lista dei docenti esistenti per verificare l'univocità dell'email.
+     * @param docentiEsistenti elenco dei docenti già presenti
+     */
 
     public void setDocentiEsistenti(List<Docente> docentiEsistenti) {
         this.docentiEsistenti = (docentiEsistenti != null) ? docentiEsistenti : new ArrayList<>();
     }
+    
+    /**
+     * Prepopola i campi per la modifica o li azzera per un nuovo docente.
+     * @param docente docente da modificare, oppure {@code null} per un nuovo inserimento
+     */
 
     public void setDocente(Docente docente) {
         this.docente = docente;
@@ -57,10 +70,19 @@ public class DocenteEditDialogController implements Initializable {
     public Docente getDocente() {
         return docente;
     }
+    /**
+     * Indica se l'operazione è stata confermata e salvata.
+     * @return {@code true} se salvato, {@code false} altrimenti
+     */
 
     public boolean isSalvato() {
         return salvato;
     }
+    
+    /**
+     * Gestisce la chiusura da X senza considerare l'operazione salvata.
+     * @param dialog finestra di dialogo associata
+     */
     public void abilitaChiusuraX(Dialog<ButtonType> dialog) {
     DialogPane pane = dialog.getDialogPane();
     if (!pane.getButtonTypes().contains(ButtonType.CANCEL)) {
@@ -88,6 +110,11 @@ public class DocenteEditDialogController implements Initializable {
             DEDmailfld.getScene().getWindow().hide();
         }
     }
+    
+    /**
+     * Valida i campi inseriti e crea o aggiorna l'oggetto {@link Docente}.
+     * @return {@code true} se valido, {@code false} in caso di errore
+     */
 
     public boolean salvaSeValido() {
         StringBuilder errorMessage = new StringBuilder();

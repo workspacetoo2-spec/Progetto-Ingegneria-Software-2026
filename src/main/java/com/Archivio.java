@@ -18,6 +18,10 @@ import java.nio.file.Paths;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
+/**
+ * @class Archivio
+ * Contenitore centrale degli archivi di dominio con caricamento e salvataggio serializzato.
+ */
 public class Archivio implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -44,14 +48,32 @@ public class Archivio implements Serializable {
     public ArchivioPrenotazioni getPrenotazioniArchivio() {
         return prenotazioniArchivio;
     }
+    
+    /**
+     * Restituisce il percorso predefinito del file di persistenza.
+     * @return percorso del file archivio
+     */
 
     public static Path defaultPath() {
         return Paths.get(System.getProperty("user.dir"), DEFAULT_PATH);
     }
+    
+    /**
+     * Carica l'archivio dal percorso predefinito.
+     * @return archivio caricato o nuovo se il file non esiste
+     * @throws IOException, ClassNotFoundException
+     */
 
     public static Archivio caricaDefault() throws IOException, ClassNotFoundException {
         return carica(defaultPath());
     }
+    
+    /**
+     * Carica l'archivio dal percorso specificato.
+     * @param path percorso del file da leggere
+     * @throws IOException, ClassNotFoundException
+     * @return archivio caricato o nuovo se il file non esiste
+     */
 
     public static Archivio carica(Path path) throws IOException, ClassNotFoundException {
         if (path == null) {
@@ -64,10 +86,21 @@ public class Archivio implements Serializable {
             return (Archivio) in.readObject();
         }
     }
+    
+    /**
+     * Salva l'archivio corrente nel percorso predefinito.
+     * @throws IOException
+     */
 
     public void salvaDefault() throws IOException {
         salva(this, defaultPath());
     }
+    
+    /**
+     * Salva l'archivio su file in modo atomico tramite file temporaneo.
+     * @param archivio archivio da serializzare
+     * @param path percorso di destinazione
+     */
 
     public static void salva(Archivio archivio, Path path) throws IOException {
         if (archivio == null) {

@@ -29,6 +29,11 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 
+/**
+ * @class SchedaPrenotazioneController
+ * Controller JavaFX della scheda di creazione e modifica di una prenotazione.
+ */
+
 public class SchedaPrenotazioneController implements Initializable {
 
     @FXML private TextField SPmailfld;
@@ -73,10 +78,20 @@ public class SchedaPrenotazioneController implements Initializable {
             }
         });
     }
+    
+    /**
+     * Imposta l'archivio per verificare docenti, aule e sovrapposizioni orarie.
+     * @param archivio archivio centrale dei dati
+     */
 
     public void setArchivio(Archivio archivio) {
         this.archivio = archivio;
     }
+    
+    /**
+     * Prepopola i campi per modificare una prenotazione esistente o li inizializza per una nuova.
+     * @param p prenotazione da modificare, oppure {@code null} per crearne una nuova
+     */
 
     public void setPrenotazione(Prenotazione p) {
         this.prenotazione = p;
@@ -105,6 +120,12 @@ public class SchedaPrenotazioneController implements Initializable {
             if (p.getOraFine() != null) SPhourpickfin.getValueFactory().setValue(p.getOraFine().getHour());
         }
     }
+    
+    /**
+     * Gestisce la chiusura tramite X segnando l'operazione come non salvata.
+     * @param dialog finestra di dialogo associata
+     */
+    
     public void abilitaChiusuraX(Dialog<ButtonType> dialog) {
     DialogPane pane = dialog.getDialogPane();
     if (!pane.getButtonTypes().contains(ButtonType.CANCEL)) {
@@ -128,6 +149,10 @@ public class SchedaPrenotazioneController implements Initializable {
     public Prenotazione getPrenotazione() {
         return prenotazione;
     }
+    /**
+     * Indica se la prenotazione è stata confermata e validata.
+     * @return {@code true} se salvata, {@code false} altrimenti
+     */
 
     public boolean isSalvato() {
         return salvato;
@@ -140,6 +165,11 @@ public class SchedaPrenotazioneController implements Initializable {
             SPmailfld.getScene().getWindow().hide();
         }
     }
+    
+    /**
+     * Valida campi, disponibilità e ricorrenza, quindi crea o aggiorna la prenotazione.
+     * @return {@code true} se la prenotazione è valida, {@code false} altrimenti
+     */
 
     public boolean salvaSeValido() {
         String email = SPmailfld.getText() != null ? SPmailfld.getText().trim() : "";

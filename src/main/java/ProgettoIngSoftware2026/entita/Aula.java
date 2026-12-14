@@ -6,9 +6,19 @@ package ProgettoIngSoftware2026.entita;
 
 import java.io.Serializable;
 import java.util.Objects;
-
+/**
+     * @class Aula
+     * Rappresenta un'aula universitaria e i relativi dati anagrafici e di capienza.
+     */
 public class Aula implements Serializable {
-
+/**
+     * Crea una nuova aula con i dati specificati.
+     * @param codice codice identificativo univoco dell'aula
+     * @param nome nome descrittivo dell'aula
+     * @param edificio edificio di appartenenza
+     * @param piano piano dell'edificio
+     * @param capienza numero massimo di posti
+     */
     private static final long serialVersionUID = 1L;
 
     private final String codice;
@@ -34,10 +44,18 @@ public class Aula implements Serializable {
     public void setPiano(String piano) { this.piano = piano; }
     public int getCapienza() { return capienza; }
     public void setCapienza(int capienza) { this.capienza = capienza; }
-
+    /**
+     * Verifica che il codice dell'aula non sia nullo o vuoto.
+     * @return {@code true} se il codice è valido, {@code false} altrimenti
+     */
     public boolean isCodiceValido() {
         return codice != null && !codice.trim().isEmpty();
     }
+    /**
+     * Confronta due aule in base al codice identificativo.
+     * @param o oggetto da confrontare
+     * @return {@code true} se rappresentano la stessa aula
+     */
 
     @Override
     public boolean equals(Object o) {
@@ -46,6 +64,10 @@ public class Aula implements Serializable {
         Aula aula = (Aula) o;
         return Objects.equals(codice, aula.codice);
     }
+    /**
+     * Restituisce l'hash calcolato sul codice dell'aula.
+     * @return codice hash
+     */
 
     @Override
     public int hashCode() {

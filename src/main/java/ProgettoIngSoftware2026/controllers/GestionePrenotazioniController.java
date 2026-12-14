@@ -36,6 +36,10 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 
+/**
+ * Controller JavaFX per la visualizzazione, ricerca, modifica ed eliminazione delle prenotazioni.
+ */
+
 public class GestionePrenotazioniController implements Initializable {
 
     @FXML private TableView<Prenotazione> tablePrenotazioni;
@@ -54,6 +58,12 @@ public class GestionePrenotazioniController implements Initializable {
     private final ObservableList<Prenotazione> masterData = FXCollections.observableArrayList();
     private FilteredList<Prenotazione> filteredData;
     private String filtroAttivo = "AULA";
+    
+    /**
+     * Inizializza colonne, filtro, ordinamento per data e ora e ridimensionamento tabella.
+     * @param url posizione del file FXML
+     * @param rb risorse per la localizzazione
+     */
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -81,6 +91,13 @@ public class GestionePrenotazioniController implements Initializable {
         GPhourbegclm.setSortType(TableColumn.SortType.ASCENDING);
         tablePrenotazioni.getSortOrder().addAll(GPdatebegclm, GPhourbegclm);
     }
+    
+    /**
+     * Collega il controller principale, carica le prenotazioni e attiva ricerca e pulsanti.
+     * @param mainController controller principale dell'applicazione
+     */
+            
+            
 
     public void setMainController(MainControllerViewController mainController) {
         this.mainController = mainController;
@@ -92,6 +109,10 @@ public class GestionePrenotazioniController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
+    
+    /**
+     * Configura barra di ricerca, menu dei criteri (Aula/Docente) e filtro dinamico.
+     */
 
     private void configuraBarraRicerca() {
         TextField searchBar = mainController.getHMsearchbar();
@@ -122,6 +143,10 @@ public class GestionePrenotazioniController implements Initializable {
         searchBar.clear();
         searchBar.setOnKeyReleased(e -> filtraPrenotazioni(searchBar.getText()));
     }
+    
+    /**
+     * Abilita e collega i pulsanti di creazione, modifica ed eliminazione prenotazione.
+     */
 
     private void configuraBottoni() {
         if (mainController == null) {
@@ -139,6 +164,11 @@ public class GestionePrenotazioniController implements Initializable {
         btnModifica.setOnAction(e -> handleModificaPrenotazione());
         btnElimina.setOnAction(e -> handleEliminaPrenotazione());
     }
+    
+    /**
+     * Filtra le prenotazioni in base al testo e al criterio di ricerca attivo.
+     * @param testo testo da cercare
+     */
 
     private void filtraPrenotazioni(String testo) {
         String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
@@ -157,6 +187,9 @@ public class GestionePrenotazioniController implements Initializable {
             }
         });
     }
+    /**
+     * Mostra i controlli di gestione e inizializza ricerca e pulsanti per le prenotazioni.
+     */
     public void attivaGestione() {
         if (mainController == null) {
             return;
@@ -169,6 +202,10 @@ public class GestionePrenotazioniController implements Initializable {
     private void handleCreaPrenotazione() {
         apriDialogPrenotazione(null);
     }
+    
+    /**
+     * Apre la finestra di dialogo per modificare la prenotazione selezionata.
+     */
 
     private void handleModificaPrenotazione() {
         Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
@@ -178,6 +215,11 @@ public class GestionePrenotazioniController implements Initializable {
         }
         apriDialogPrenotazione(selezionata);
     }
+    
+    /**
+     * Carica e mostra la dialog di creazione/modifica prenotazione, salvando se confermato.
+     * @param prenotazione prenotazione da modificare, oppure {@code null} per crearne una nuova
+     */
 
     private void apriDialogPrenotazione(Prenotazione prenotazione) {
     try {
@@ -223,6 +265,12 @@ public class GestionePrenotazioniController implements Initializable {
         mostraAvviso("Errore", "Impossibile aprire la scheda prenotazione.");
     }
 }
+    
+    /**
+     * Applica un filtro di ricerca per codice aula o email docente.
+     * @param criterio criterio di filtro ({@code Codice aula} o {@code Email docente})
+     * @param query testo da cercare
+     */
 
     public void applicaFiltroRicerca(String criterio, String query) {
         if ("Codice aula".equals(criterio)) {
@@ -254,6 +302,10 @@ public class GestionePrenotazioniController implements Initializable {
             return true;
         });
     }
+    
+    /**
+     * Elimina la prenotazione selezionata dopo conferma e salva l'archivio.
+     */
 
     private void handleEliminaPrenotazione() {
         Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
@@ -301,6 +353,11 @@ public class GestionePrenotazioniController implements Initializable {
         }
         return null;
     }
+    /**
+     * Mostra una finestra di avviso all'utente.
+     * @param titolo titolo dell'avviso
+     * @param msg messaggio da visualizzare
+     */
 
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);

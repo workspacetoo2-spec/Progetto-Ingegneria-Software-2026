@@ -192,6 +192,36 @@ public class GestionePrenotazioniController implements Initializable {
             mostraAvviso("Errore", "Impossibile aprire la scheda prenotazione.");
         }
     }
+    
+    
+    
+    public void applicaFiltroRicerca(String criterio, String query) {
+    if ("Codice aula".equals(criterio)) {
+        filtroAttivo = "AULA";
+    } else if ("Email docente".equals(criterio)) {
+        filtroAttivo = "DOCENTE";
+    }
+
+    String q = (query == null) ? "" : query.trim().toLowerCase();
+
+    if (filteredData == null) {
+        return;
+    }
+
+    filteredData.setPredicate(p -> {
+        if (q.isEmpty()) {
+            return true;
+        }
+        if ("AULA".equals(filtroAttivo)) {
+            return p.getCodiceAula() != null
+                    && p.getCodiceAula().toLowerCase().contains(q);
+        } else if ("DOCENTE".equals(filtroAttivo)) {
+            return p.getEmailDocente() != null
+                    && p.getEmailDocente().toLowerCase().contains(q);
+        }
+        return true;
+    });
+}
 
     private void handleEliminaPrenotazione() {
     Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();

@@ -160,7 +160,7 @@ public class GestioneAuleController implements Initializable {
 
     private void apriDialogAula(Aula aula) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/classibiblioteca/views/aulaeditdialog.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/AulaEditDialog.fxml"));
             DialogPane pane = loader.load();
 
             AulaEditDialogController controller = loader.getController();
@@ -182,7 +182,7 @@ public class GestioneAuleController implements Initializable {
             if (result.isPresent() && result.get() == ButtonType.OK) {
                 if (aula == null) {
                     Aula nuova = controller.getAula();
-                    archivio.getAuleArchivio().getLista().add(nuova);
+                    archivio.getAuleArchivio().aggiungiAula(nuova);
                     masterData.add(nuova);
                 }
                 tableAule.sort();
@@ -202,7 +202,7 @@ public class GestioneAuleController implements Initializable {
             return;
         }
 
-        if (haPrenotazioniInCorso(selezionata.getCodice())) {
+        if (archivio.getPrenotazioniArchivio().haPrenotazioniInCorsoPerAula(selezionata.getCodice())) {
             mostraAvviso("Operazione bloccata", "Impossibile eliminare l'aula: ha prenotazioni in corso.");
             return;
         }
@@ -214,23 +214,10 @@ public class GestioneAuleController implements Initializable {
 
         Optional<ButtonType> res = conferma.showAndWait();
         if (res.isPresent() && res.get() == ButtonType.OK) {
-            archivio.getAuleArchivio().getLista().remove(selezionata);
+            archivio.getAuleArchivio().eliminaAula(selezionata);
             masterData.remove(selezionata);
             mainController.salvaArchivioSistema();
         }
-    }
-
-    private boolean haPrenotazioniInCorso(String codiceAula) {
-        LocalDate oggi = LocalDate.now();
-        for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
-            if (p.getCodiceAula() != null && p.getCodiceAula().equalsIgnoreCase(codiceAula)) {
-                LocalDate fine = (p.getDataFine() != null) ? p.getDataFine() : p.getDataInizio();
-                if (fine != null && !fine.isBefore(oggi)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     private void mostraAvviso(String titolo, String msg) {

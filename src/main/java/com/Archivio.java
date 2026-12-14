@@ -4,49 +4,91 @@
  */
 package com;
 
-/**
- *
- * @brief classe archivio che istanzia gli altri sottoarchivi
- */
-public class Archivio {
+import com.archivi.ArchivioAule;
+import com.archivi.ArchivioDocenti;
+import com.archivi.ArchivioPrenotazioni;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
-    private ArchivioDocenti archivioDocenti;
-    private ArchivioAule archivioAule;
-    private ArchivioPrenotazioni archivioPrenotazioni;
+public class Archivio implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+    public static final String DEFAULT_PATH = "data/archivio_aule.dat";
+
+    private final ArchivioDocenti docentiArchivio;
+    private final ArchivioAule auleArchivio;
+    private final ArchivioPrenotazioni prenotazioniArchivio;
 
     public Archivio() {
-        this.archivioDocenti = new ArchivioDocenti();
-        this.archivioAule = new ArchivioAule();
-        this.archivioPrenotazioni = new ArchivioPrenotazioni();
+        this.docentiArchivio = new ArchivioDocenti();
+        this.auleArchivio = new ArchivioAule();
+        this.prenotazioniArchivio = new ArchivioPrenotazioni();
     }
 
-    public Archivio(ArchivioDocenti archivioDocenti, ArchivioAule archivioAule, ArchivioPrenotazioni archivioPrenotazioni) {
-        this.archivioDocenti = archivioDocenti;
-        this.archivioAule = archivioAule;
-        this.archivioPrenotazioni = archivioPrenotazioni;
+    public ArchivioDocenti getDocentiArchivio() {
+        return docentiArchivio;
     }
 
-    public ArchivioDocenti getArchivioDocenti(){
-        return archivioDocenti;
+    public ArchivioAule getAuleArchivio() {
+        return auleArchivio;
     }
 
-    public ArchivioAule getArchivioAule(){
-        return archivioAule;
+    public ArchivioPrenotazioni getPrenotazioniArchivio() {
+        return prenotazioniArchivio;
     }
 
-    public ArchivioPrenotazioni getArchivioPrenotazioni(){
-        return archivioPrenotazioni;
+    public static Path defaultPath() {
+        return Paths.get(System.getProperty("user.dir"), DEFAULT_PATH);
     }
-/**
- *
- * @brief metodo  per caricare i dati
- */
-    public void caricaDefault() {
+
+    public static Archivio caricaDefault() throws IOException, ClassNotFoundException {
+        return carica(defaultPath());
     }
-/**
- *
- * @brief metodo per salvare i dati
- */
-    public void salvaDefault() {
+
+    public static Archivio carica(Path path) throws IOException, ClassNotFoundException {
+        if (path == null) {
+            throw new IllegalArgumentException("Path nullo");
+        }
+        if (Files.notExists(path)) {
+            return new Archivio();
+        }
+        try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
+            return (Archivio) in.readObject();
+        }
+    }
+
+    public void salvaDefault() throws IOException {
+        salva(this, defaultPath());
+    }
+
+    public static void salva(Archivio archivio, Path path) throws IOException {
+        if (archivio == null) {
+            throw new IllegalArgumentException("Archivio nullo");
+        }
+        if (path == null) {
+            throw new IllegalArgumentException("Path nullo");
+        }
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+
+        Path tmp = Paths.get(path.toString() + ".tmp");
+        try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(tmp))) {
+            out.writeObject(archivio);
+        }
+
+        try {
+            Files.move(tmp, path, REPLACE_EXISTING, ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException ex) {
+            Files.move(tmp, path, REPLACE_EXISTING);
+        }
     }
 }

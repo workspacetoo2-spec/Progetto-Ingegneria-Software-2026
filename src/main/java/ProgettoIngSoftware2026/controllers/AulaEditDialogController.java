@@ -7,6 +7,7 @@ package ProgettoIngSoftware2026.controllers;
 import ProgettoIngSoftware2026.entita.Aula;
 import java.net.URL;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -23,14 +24,14 @@ public class AulaEditDialogController implements Initializable {
     @FXML private TextField AEDcapienzafld;
 
     private Aula aula;
-    private List<Aula> auleEsistenti;
+    private List<Aula> auleEsistenti = new ArrayList<>();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
     }
 
     public void setAuleEsistenti(List<Aula> auleEsistenti) {
-        this.auleEsistenti = auleEsistenti;
+       this.auleEsistenti = (auleEsistenti != null) ? auleEsistenti : new ArrayList<>();
     }
 
     public void setAula(Aula aula) {
@@ -57,7 +58,7 @@ public class AulaEditDialogController implements Initializable {
     }
 
     public boolean salvaSeValido() {
-        String errorMessage = "";
+        StringBuilder errorMessage = new StringBuilder();
 
         String codice = AEDcodicefld.getText() != null ? AEDcodicefld.getText().trim() : "";
         String nome = AEDnomefld.getText() != null ? AEDnomefld.getText().trim() : "";
@@ -65,40 +66,50 @@ public class AulaEditDialogController implements Initializable {
         String piano = AEDpianofld.getText() != null ? AEDpianofld.getText().trim() : "";
         String capStr = AEDcapienzafld.getText() != null ? AEDcapienzafld.getText().trim() : "";
 
-        if (codice.isEmpty()) errorMessage += "Codice non valido!\n";
-        if (nome.isEmpty()) errorMessage += "Nome non valido!\n";
-        if (edificio.isEmpty()) errorMessage += "Edificio non valido!\n";
-        if (piano.isEmpty()) errorMessage += "Piano non valido!\n";
+        if (codice.isEmpty()) {
+        errorMessage.append("Codice non valido!\n");
+        } else if (!AEDcodicefld.isDisabled()) {
+            // Richiamo di isCodiceValido() su un'istanza temporanea se è un metodo d'istanza
+        Aula temp = new Aula(codice, nome, edificio, piano, 1);
+        if (!temp.isCodiceValido()) {
+            errorMessage.append("Formato del codice aula non valido!\n");
+        }
+    }
 
-        if (!AEDcodicefld.isDisabled() && auleEsistenti != null) {
-            for (Aula a : auleEsistenti) {
-                if (a.getCodice() != null && a.getCodice().equalsIgnoreCase(codice)) {
-                    errorMessage += "Esiste già un'aula con codice " + codice + "!\n";
-                    break;
-                }
+        if (nome.isEmpty()) errorMessage.append("Nome non valido!\n");
+        if (edificio.isEmpty()) errorMessage.append("Edificio non valido!\n");
+        if (piano.isEmpty()) errorMessage.append("Piano non valido!\n");
+
+        if (!AEDcodicefld.isDisabled()) {
+        for (Aula a : auleEsistenti) {
+            if (a != null && a.getCodice() != null && a.getCodice().equalsIgnoreCase(codice)) {
+                errorMessage.append("Esiste già un'aula con codice ").append(codice).append("!\n");
+                break;
             }
         }
+    }
 
         int capienza = 0;
         try {
             capienza = Integer.parseInt(capStr);
-            if (capienza <= 0) {
-                errorMessage += "La capienza deve essere maggiore di 0!\n";
-            }
+        if (capienza <= 0) {
+            errorMessage.append("La capienza deve essere maggiore di 0!\n");
+        }
         } catch (NumberFormatException e) {
-            errorMessage += "Capienza deve essere un numero!\n";
+            errorMessage.append("Capienza deve essere un numero!\n");
         }
 
-        if (!errorMessage.isEmpty()) {
+        if (errorMessage.length() > 0) {
             Alert alert = new Alert(AlertType.ERROR);
             alert.setTitle("Campi non validi");
             alert.setHeaderText(null);
-            alert.setContentText(errorMessage);
+            alert.setContentText(errorMessage.toString());
             alert.showAndWait();
             return false;
         }
 
         if (aula == null) {
+            // Opzionale: usa codice.toUpperCase() solo se vuoi standardizzare i codici in maiuscolo
             aula = new Aula(codice, nome, edificio, piano, capienza);
         } else {
             aula.setNome(nome);

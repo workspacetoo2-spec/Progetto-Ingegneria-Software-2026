@@ -11,9 +11,10 @@ import ProgettoIngSoftware2026.entita.Prenotazione;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ResourceBundle;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -23,6 +24,7 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 
 public class SchedaPrenotazioneController implements Initializable {
 
@@ -38,6 +40,7 @@ public class SchedaPrenotazioneController implements Initializable {
 
     private Archivio archivio;
     private Prenotazione prenotazione;
+    private boolean salvato = false;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -56,7 +59,7 @@ public class SchedaPrenotazioneController implements Initializable {
             } else if (ricorrente && SPdatapickbeg.getValue() != null) {
                 LocalDate minFine = SPdatapickbeg.getValue().plusDays(7);
                 if (SPdatapickfin.getValue() == null || SPdatapickfin.getValue().isBefore(minFine)) {
-                SPdatapickfin.setValue(minFine);
+                    SPdatapickfin.setValue(minFine);
                 }
             }
         });
@@ -74,6 +77,7 @@ public class SchedaPrenotazioneController implements Initializable {
 
     public void setPrenotazione(Prenotazione p) {
         this.prenotazione = p;
+        this.salvato = false;
         if (p == null) {
             SPmailfld.setText("");
             SPcodicefld.setText("");
@@ -103,6 +107,19 @@ public class SchedaPrenotazioneController implements Initializable {
         return prenotazione;
     }
 
+    public boolean isSalvato() {
+        return salvato;
+    }
+
+    @FXML
+    private void handleSalva(ActionEvent event) {
+        if (salvaSeValido()) {
+            salvato = true;
+            Stage stage = (Stage) SPmailfld.getScene().getWindow();
+            stage.close();
+        }
+    }
+
     public boolean salvaSeValido() {
         String email = SPmailfld.getText() != null ? SPmailfld.getText().trim() : "";
         String codice = SPcodicefld.getText() != null ? SPcodicefld.getText().trim() : "";
@@ -111,6 +128,7 @@ public class SchedaPrenotazioneController implements Initializable {
         LocalDate dataBeg = SPdatapickbeg.getValue();
         boolean ricorrente = SPradioricorr.isSelected();
         LocalDate dataFin = ricorrente ? SPdatapickfin.getValue() : dataBeg;
+
         if (archivio == null) {
             mostraErrore("Archivio non inizializzato.");
             return false;
@@ -120,7 +138,6 @@ public class SchedaPrenotazioneController implements Initializable {
             return false;
         }
 
-        // Controllo docente esistente e metodo isEmailValida() dell'entità
         Docente docenteTrovato = null;
         for (Docente d : archivio.getDocentiArchivio().getLista()) {
             if (d.getEmail() != null && d.getEmail().equalsIgnoreCase(email)) {
@@ -133,7 +150,6 @@ public class SchedaPrenotazioneController implements Initializable {
             return false;
         }
 
-        // Controllo aula esistente e metodo isCodiceValido() dell'entità
         Aula aulaTrovata = null;
         for (Aula a : archivio.getAuleArchivio().getLista()) {
             if (a.getCodice() != null && a.getCodice().equalsIgnoreCase(codice)) {
@@ -167,22 +183,23 @@ public class SchedaPrenotazioneController implements Initializable {
         }
         LocalTime oraBeg = LocalTime.of(hBeg, 0);
         LocalTime oraFin = LocalTime.of(hFin, 0);
+
         List<LocalDate> dateDaControllare = new ArrayList<>();
         if (!ricorrente) {
             dateDaControllare.add(dataBeg);
         } else {
             for (LocalDate d = dataBeg; !d.isAfter(dataFin); d = d.plusWeeks(1)) {
-            dateDaControllare.add(d);
+                dateDaControllare.add(d);
             }
         }
 
         for (LocalDate d : dateDaControllare) {
-            if (isAulaOccupata(aulaTrovata.getCodice(), dataBeg, oraBeg, oraFin)) {
-                mostraErrore("L'aula è già occupata in quella data e fascia oraria.");
+            if (isAulaOccupata(aulaTrovata.getCodice(), d, oraBeg, oraFin)) {
+                mostraErrore("L'aula è già occupata in data " + d + " nella fascia oraria indicata.");
                 return false;
             }
-            if (isDocenteOccupato(docenteTrovato.getEmail(), dataBeg, oraBeg, oraFin)) {
-                mostraErrore("Il docente ha già una prenotazione in quella data e fascia oraria.");
+            if (isDocenteOccupato(docenteTrovato.getEmail(), d, oraBeg, oraFin)) {
+                mostraErrore("Il docente ha già una prenotazione in data " + d + " nella fascia oraria indicata.");
                 return false;
             }
         }

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.beans.property.SimpleObjectProperty;
@@ -18,6 +19,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -32,6 +34,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Window;
 
 public class GestionePrenotazioniController implements Initializable {
 
@@ -54,10 +57,14 @@ public class GestionePrenotazioniController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        GPmailclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmailDocente()));
-        GPcodiceclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCodiceAula()));
-        GPattivitaclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getAttivita()));
-        GPdescrizioneclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getDescrizione()));
+        GPmailclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getEmailDocente(), "")));
+        GPcodiceclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getCodiceAula(), "")));
+        GPattivitaclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getAttivita(), "")));
+        GPdescrizioneclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getDescrizione(), "")));
         GPdatebegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataInizio()));
         GPdatefinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataFine()));
         GPhourbegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraInizio()));
@@ -117,6 +124,9 @@ public class GestionePrenotazioniController implements Initializable {
     }
 
     private void configuraBottoni() {
+        if (mainController == null) {
+            return;
+        }
         Button btnCrea = mainController.getHMbuttoncrea();
         Button btnModifica = mainController.getHMbuttonmodifica();
         Button btnElimina = mainController.getHMbuttonelimina();
@@ -134,13 +144,26 @@ public class GestionePrenotazioniController implements Initializable {
         String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
 
         filteredData.setPredicate(p -> {
-            if (cerca.isEmpty()) return true;
+            if (p == null) {
+                return false;
+            }
+            if (cerca.isEmpty()) {
+                return true;
+            }
             if ("DOCENTE".equals(filtroAttivo)) {
                 return p.getEmailDocente() != null && p.getEmailDocente().toLowerCase().contains(cerca);
             } else {
                 return p.getCodiceAula() != null && p.getCodiceAula().toLowerCase().contains(cerca);
             }
         });
+    }
+    public void attivaGestione() {
+        if (mainController == null) {
+            return;
+        }
+        mainController.mostraControlliGestione();
+        configuraBarraRicerca();
+        configuraBottoni();
     }
 
     private void handleCreaPrenotazione() {
@@ -168,13 +191,19 @@ public class GestionePrenotazioniController implements Initializable {
             Dialog<ButtonType> dialog = new Dialog<>();
             dialog.setDialogPane(pane);
             dialog.setTitle(prenotazione == null ? "Nuova Prenotazione" : "Modifica Prenotazione");
+            Window owner = getOwnerWindow();
+            if (owner != null) {
+                dialog.initOwner(owner);
+            }
 
             Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
-            btnOk.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
-                if (!controller.salvaSeValido()) {
-                    event.consume();
-                }
-            });
+            if (btnOk != null) {
+                btnOk.addEventFilter(ActionEvent.ACTION, event -> {
+                    if (!controller.salvaSeValido()) {
+                        event.consume();
+                    }
+                });
+            }
 
             Optional<ButtonType> result = dialog.showAndWait();
             if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -182,6 +211,16 @@ public class GestionePrenotazioniController implements Initializable {
                     Prenotazione nuova = controller.getPrenotazione();
                     archivio.getPrenotazioniArchivio().aggiungiPrenotazione(nuova);
                     masterData.add(nuova);
+                } else {
+                    Prenotazione aggiornata = controller.getPrenotazione();
+                    int idx = masterData.indexOf(prenotazione);
+                    if (idx >= 0) {
+                        if (aggiornata != null) {
+                            masterData.set(idx, aggiornata);
+                        } else {
+                            masterData.set(idx, prenotazione);
+                        }
+                    }
                 }
                 tablePrenotazioni.sort();
                 tablePrenotazioni.refresh();
@@ -192,75 +231,94 @@ public class GestionePrenotazioniController implements Initializable {
             mostraAvviso("Errore", "Impossibile aprire la scheda prenotazione.");
         }
     }
-    
-    
-    
+
     public void applicaFiltroRicerca(String criterio, String query) {
-    if ("Codice aula".equals(criterio)) {
-        filtroAttivo = "AULA";
-    } else if ("Email docente".equals(criterio)) {
-        filtroAttivo = "DOCENTE";
-    }
+        if ("Codice aula".equals(criterio)) {
+            filtroAttivo = "AULA";
+        } else if ("Email docente".equals(criterio)) {
+            filtroAttivo = "DOCENTE";
+        }
 
-    String q = (query == null) ? "" : query.trim().toLowerCase();
+        String q = (query == null) ? "" : query.trim().toLowerCase();
 
-    if (filteredData == null) {
-        return;
-    }
+        if (filteredData == null) {
+            return;
+        }
 
-    filteredData.setPredicate(p -> {
-        if (q.isEmpty()) {
+        filteredData.setPredicate(p -> {
+            if (p == null) {
+                return false;
+            }
+            if (q.isEmpty()) {
+                return true;
+            }
+            if ("AULA".equals(filtroAttivo)) {
+                return p.getCodiceAula() != null
+                        && p.getCodiceAula().toLowerCase().contains(q);
+            } else if ("DOCENTE".equals(filtroAttivo)) {
+                return p.getEmailDocente() != null
+                        && p.getEmailDocente().toLowerCase().contains(q);
+            }
             return true;
-        }
-        if ("AULA".equals(filtroAttivo)) {
-            return p.getCodiceAula() != null
-                    && p.getCodiceAula().toLowerCase().contains(q);
-        } else if ("DOCENTE".equals(filtroAttivo)) {
-            return p.getEmailDocente() != null
-                    && p.getEmailDocente().toLowerCase().contains(q);
-        }
-        return true;
-    });
-}
+        });
+    }
 
     private void handleEliminaPrenotazione() {
-    Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
-    if (selezionata == null) {
-        mostraAvviso("Nessuna selezione", "Seleziona una prenotazione da eliminare.");
-        return;
+        Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            mostraAvviso("Nessuna selezione", "Seleziona una prenotazione da eliminare.");
+            return;
+        }
+
+        Alert conferma = new Alert(AlertType.CONFIRMATION);
+        conferma.setTitle("Conferma eliminazione");
+        conferma.setHeaderText("Eliminare la prenotazione selezionata?");
+        conferma.setContentText("Aula: " + selezionata.getCodiceAula()
+                + "\nDocente: " + selezionata.getEmailDocente()
+                + "\nDal " + selezionata.getDataInizio() + " al " + selezionata.getDataFine()
+                + "\nFascia oraria: " + selezionata.getOraInizio() + " - " + selezionata.getOraFine());
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            conferma.initOwner(owner);
+        }
+
+        Optional<ButtonType> res = conferma.showAndWait();
+        if (res.isEmpty() || res.get() != ButtonType.OK) {
+            return;
+        }
+
+        if (archivio.getPrenotazioniArchivio().eliminaPrenotazione(selezionata)) {
+            masterData.remove(selezionata);
+            mainController.salvaArchivioSistema();
+
+            Alert info = new Alert(AlertType.INFORMATION);
+            info.setTitle("Eliminazione completata");
+            info.setHeaderText("Prenotazione eliminata");
+            info.setContentText("La prenotazione legata all'aula " + selezionata.getCodiceAula()
+                    + " e al docente " + selezionata.getEmailDocente() + " è stata rimossa.");
+            if (owner != null) {
+                info.initOwner(owner);
+            }
+            info.showAndWait();
+        }
     }
 
-    Alert conferma = new Alert(AlertType.CONFIRMATION);
-    conferma.setTitle("Conferma eliminazione");
-    conferma.setHeaderText("Eliminare la prenotazione selezionata?");
-    conferma.setContentText("Aula: " + selezionata.getCodiceAula()
-            + "\nDocente: " + selezionata.getEmailDocente()
-            + "\nDal " + selezionata.getDataInizio() + " al " + selezionata.getDataFine()
-            + "\nFascia oraria: " + selezionata.getOraInizio() + " - " + selezionata.getOraFine());
-
-    Optional<ButtonType> res = conferma.showAndWait();
-    if (res.isEmpty() || res.get() != ButtonType.OK) {
-        return;
+    private Window getOwnerWindow() {
+        if (tablePrenotazioni != null && tablePrenotazioni.getScene() != null) {
+            return tablePrenotazioni.getScene().getWindow();
+        }
+        return null;
     }
-
-    if (archivio.getPrenotazioniArchivio().eliminaPrenotazione(selezionata)) {
-        masterData.remove(selezionata);
-        mainController.salvaArchivioSistema();
-
-        Alert info = new Alert(AlertType.INFORMATION);
-        info.setTitle("Eliminazione completata");
-        info.setHeaderText("Prenotazione eliminata");
-        info.setContentText("La prenotazione legata all'aula " + selezionata.getCodiceAula()
-                + " e al docente " + selezionata.getEmailDocente() + " è stata rimossa.");
-        info.showAndWait();
-    }
-}
 
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);
         alert.setTitle(titolo);
         alert.setHeaderText(null);
         alert.setContentText(msg);
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
         alert.showAndWait();
     }
 }

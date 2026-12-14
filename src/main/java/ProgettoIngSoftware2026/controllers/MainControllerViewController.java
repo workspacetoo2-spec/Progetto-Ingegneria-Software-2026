@@ -38,6 +38,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Window;
 
 public class MainControllerViewController implements Initializable {
 
@@ -136,14 +137,30 @@ public class MainControllerViewController implements Initializable {
         return savePath;
     }
 
-    public TextField getHMsearchbar() { return HMsearchbar; }
-    public MenuButton getHMsearchtendina() { return HMsearchtendina; }
-    public Button getHMbuttoncrea() { return HMbuttoncrea; }
-    public Button getHMbuttonmodifica() { return HMbuttonmodifica; }
-    public Button getHMbuttonelimina() { return HMbuttonelimina; }
+    public TextField getHMsearchbar() {
+        return HMsearchbar;
+    }
+
+    public MenuButton getHMsearchtendina() {
+        return HMsearchtendina;
+    }
+
+    public Button getHMbuttoncrea() {
+        return HMbuttoncrea;
+    }
+
+    public Button getHMbuttonmodifica() {
+        return HMbuttonmodifica;
+    }
+
+    public Button getHMbuttonelimina() {
+        return HMbuttonelimina;
+    }
 
     public void salvaArchivioSistema() {
-        if (archivio == null) return;
+        if (archivio == null) {
+            return;
+        }
         try {
             archivio.salvaDefault();
         } catch (IOException e) {
@@ -195,7 +212,7 @@ public class MainControllerViewController implements Initializable {
         HMsearchtendina.setText("Cerca per");
         HMsearchtendina.setDisable(true);
     }
-    
+
     @FXML
     private void handleCercaAuleLibere(ActionEvent event) {
         if (archivio == null) {
@@ -227,8 +244,15 @@ public class MainControllerViewController implements Initializable {
             return;
         }
 
-        int hBeg = HMhourpickinizio.getValue();
-        int hFin = HMhourpickfine.getValue();
+        Integer hBegVal = HMhourpickinizio.getValue();
+        Integer hFinVal = HMhourpickfine.getValue();
+        if (hBegVal == null || hFinVal == null) {
+            mostraErrore("Orario mancante", "Seleziona ora di inizio e ora di fine.");
+            return;
+        }
+
+        int hBeg = hBegVal;
+        int hFin = hFinVal;
         if (hBeg >= hFin) {
             mostraErrore("Orario non valido", "L'ora di inizio deve essere precedente all'ora di fine.");
             return;
@@ -249,7 +273,9 @@ public class MainControllerViewController implements Initializable {
         List<Prenotazione> libereTrovate = new ArrayList<>();
         for (LocalDate d : dateDaControllare) {
             for (Aula aula : archivio.getAuleArchivio().getLista()) {
-                if (aula.getCodice() == null) continue;
+                if (aula.getCodice() == null) {
+                    continue;
+                }
                 boolean occupata = false;
                 for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
                     if (aula.getCodice().equalsIgnoreCase(p.getCodiceAula())
@@ -328,11 +354,22 @@ public class MainControllerViewController implements Initializable {
         }
     }
 
+    private Window getOwnerWindow() {
+        if (mainBorderPane != null && mainBorderPane.getScene() != null) {
+            return mainBorderPane.getScene().getWindow();
+        }
+        return null;
+    }
+
     private void mostraErrore(String titolo, String messaggio) {
         Alert alert = new Alert(AlertType.ERROR);
         alert.setTitle(titolo);
         alert.setHeaderText(null);
         alert.setContentText(messaggio);
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
         alert.showAndWait();
     }
 }

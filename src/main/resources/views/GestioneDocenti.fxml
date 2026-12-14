@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Point3D?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1">
+<VBox maxHeight="Infinity" maxWidth="Infinity" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ProgettoIngSoftware2026.controllers.GestioneDocentiController">
    <children>
-      <TableView fx:id="GDtableview" prefHeight="403.0" prefWidth="600.0">
+      <TableView fx:id="tableDocenti" VBox.vgrow="ALWAYS">
         <columns>
           <TableColumn fx:id="GDcognomeclm" prefWidth="75.0" text="Cognome" />
           <TableColumn fx:id="GDnomeclm" prefWidth="75.0" text="Nome" />
@@ -14,4 +15,7 @@
         </columns>
       </TableView>
    </children>
+   <rotationAxis>
+      <Point3D />
+   </rotationAxis>
 </VBox>

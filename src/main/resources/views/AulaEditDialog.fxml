@@ -8,10 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<DialogPane fx:controller="ProgettoIngSoftware2026.controllers.AulaEditDialogController"
-            prefHeight="290.0" prefWidth="360.0"
-            xmlns="http://javafx.com/javafx/8.0.171"
-            xmlns:fx="http://javafx.com/fxml/1">
+<DialogPane prefHeight="290.0" prefWidth="360.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ProgettoIngSoftware2026.controllers.AulaEditDialogController">
    <content>
       <VBox prefHeight="249.0" prefWidth="360.0">
          <children>
@@ -39,7 +36,7 @@
                                  <children>
                                     <VBox prefHeight="45.0" prefWidth="230.0">
                                        <children>
-                                          <Button fx:id="AEDsavebtn" mnemonicParsing="false" onAction="#handleSalva" prefHeight="25.0" prefWidth="73.0" text="Salva">
+                                          <Button fx:id="AEDsavebtn" mnemonicParsing="false" onAction="#handleSalva" text="Salva">
                                              <VBox.margin>
                                                 <Insets top="20.0" />
                                              </VBox.margin>

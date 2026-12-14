@@ -51,7 +51,7 @@ public class MainControllerViewController implements Initializable {
 
     @FXML private TextField HMsearchbar;
     @FXML private MenuButton HMsearchtendina;
-    
+
     @FXML private VBox centerVBox;
 
     @FXML private TableView<Prenotazione> tableAuleLibere;
@@ -99,7 +99,12 @@ public class MainControllerViewController implements Initializable {
 
         righeRisultati = FXCollections.observableArrayList();
         tableAuleLibere.setItems(righeRisultati);
+        tableAuleLibere.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         vistaRicercaCenter = mainBorderPane.getCenter();
+
+        if (HMcercalibbutton != null) {
+            HMcercalibbutton.setOnAction(this::handleCercaAuleLibere);
+        }
 
         HMradioricorr.setOnAction(e -> {
             boolean ricorrente = HMradioricorr.isSelected();

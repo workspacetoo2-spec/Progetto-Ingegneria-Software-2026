@@ -58,7 +58,7 @@ public class GestioneAuleController implements Initializable {
         GAcapienzaclm.setCellValueFactory(cd -> new SimpleIntegerProperty(cd.getValue().getCapienza()).asObject());
 
         tableAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-
+       
         filteredData = new FilteredList<>(masterData, p -> true);
         SortedList<Aula> sortedData = new SortedList<>(filteredData);
         sortedData.comparatorProperty().bind(tableAule.comparatorProperty());
@@ -219,6 +219,40 @@ public class GestioneAuleController implements Initializable {
             mainController.salvaArchivioSistema();
         }
     }
+    
+    public void applicaFiltroRicerca(String criterio, String query) {
+    if ("Codice".equals(criterio)) {
+        filtroAttivo = "CODICE";
+    } else if ("Capienza".equals(criterio)) {
+        filtroAttivo = "CAPIENZA";
+    } else if ("Nome aula".equals(criterio)) {
+        filtroAttivo = "NOME";
+    }
+
+    String q = (query == null) ? "" : query.trim().toLowerCase();
+
+    if (filteredData == null) {
+        return;
+    }
+
+    filteredData.setPredicate(a -> {
+        if (q.isEmpty()) {
+            return true;
+        }
+        switch (filtroAttivo) {
+            case "CODICE":
+                return a.getCodice() != null
+                        && a.getCodice().toLowerCase().contains(q);
+            case "CAPIENZA":
+                return String.valueOf(a.getCapienza()).contains(q);
+            case "NOME":
+                return a.getNome() != null
+                        && a.getNome().toLowerCase().contains(q);
+            default:
+                return true;
+        }
+    });
+}
 
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);

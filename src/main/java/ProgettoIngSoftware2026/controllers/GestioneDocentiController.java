@@ -6,10 +6,9 @@ package ProgettoIngSoftware2026.controllers;
 
 import com.Archivio;
 import ProgettoIngSoftware2026.entita.Docente;
-import ProgettoIngSoftware2026.entita.Prenotazione;
 import java.io.IOException;
 import java.net.URL;
-import java.time.LocalDate;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.beans.property.SimpleStringProperty;
@@ -17,6 +16,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -31,6 +31,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Window;
 
 public class GestioneDocentiController implements Initializable {
 
@@ -48,9 +49,13 @@ public class GestioneDocentiController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        GDcognomeclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCognome()));
-        GDnomeclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getNome()));
-        GDmailclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmail()));
+        GDcognomeclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getCognome(), "")));
+        GDnomeclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getNome(), "")));
+        GDmailclm.setCellValueFactory(cd ->
+                new SimpleStringProperty(Objects.toString(cd.getValue().getEmail(), "")));
+
         GDcognomeclm.setComparator(String.CASE_INSENSITIVE_ORDER);
         GDnomeclm.setComparator(String.CASE_INSENSITIVE_ORDER);
         tableDocenti.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -75,37 +80,36 @@ public class GestioneDocentiController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
-    
-    
+
     public void applicaFiltroRicerca(String criterio, String query) {
-    if ("Cognome".equals(criterio)) {
-        filtroAttivo = "COGNOME";
-    } else if ("Email".equals(criterio)) {
-        filtroAttivo = "EMAIL";
-    }
-
-    String q = (query == null) ? "" : query.trim().toLowerCase();
-
-    if (filteredData == null) {
-        return;
-    }
-
-    filteredData.setPredicate(d -> {
-        if (q.isEmpty()) {
-            return true;
+        if ("Cognome".equalsIgnoreCase(criterio)) {
+            filtroAttivo = "COGNOME";
+        } else if ("Email".equalsIgnoreCase(criterio) || "E-mail".equalsIgnoreCase(criterio)) {
+            filtroAttivo = "EMAIL";
         }
-        switch (filtroAttivo) {
-            case "COGNOME":
-                return d.getCognome() != null
-                        && d.getCognome().toLowerCase().contains(q);
-            case "EMAIL":
-                return d.getEmail() != null
-                        && d.getEmail().toLowerCase().contains(q);
-            default:
+
+        String q = (query == null) ? "" : query.trim().toLowerCase();
+
+        if (filteredData == null) {
+            return;
+        }
+
+        filteredData.setPredicate(d -> {
+            if (d == null) {
+                return false;
+            }
+            if (q.isEmpty()) {
                 return true;
-        }
-    });
-}
+            }
+            if ("COGNOME".equals(filtroAttivo)) {
+                return d.getCognome() != null && d.getCognome().toLowerCase().contains(q);
+            } else if ("EMAIL".equals(filtroAttivo)) {
+                return d.getEmail() != null && d.getEmail().toLowerCase().contains(q);
+            } else {
+                return true;
+            }
+        });
+    }
 
     private void configuraBarraRicerca() {
         TextField searchBar = mainController.getHMsearchbar();
@@ -138,6 +142,9 @@ public class GestioneDocentiController implements Initializable {
     }
 
     private void configuraBottoni() {
+        if (mainController == null) {
+            return;
+        }
         Button btnCrea = mainController.getHMbuttoncrea();
         Button btnModifica = mainController.getHMbuttonmodifica();
         Button btnElimina = mainController.getHMbuttonelimina();
@@ -155,13 +162,27 @@ public class GestioneDocentiController implements Initializable {
         String cerca = (testo == null) ? "" : testo.trim().toLowerCase();
 
         filteredData.setPredicate(docente -> {
-            if (cerca.isEmpty()) return true;
+            if (docente == null) {
+                return false;
+            }
+            if (cerca.isEmpty()) {
+                return true;
+            }
             if ("EMAIL".equals(filtroAttivo)) {
                 return docente.getEmail() != null && docente.getEmail().toLowerCase().contains(cerca);
             } else {
                 return docente.getCognome() != null && docente.getCognome().toLowerCase().contains(cerca);
             }
         });
+    }
+
+    public void attivaGestione() {
+        if (mainController == null) {
+            return;
+        }
+        mainController.mostraControlliGestione();
+        configuraBarraRicerca();
+        configuraBottoni();
     }
 
     private void handleCreaDocente() {
@@ -189,13 +210,19 @@ public class GestioneDocentiController implements Initializable {
             Dialog<ButtonType> dialog = new Dialog<>();
             dialog.setDialogPane(pane);
             dialog.setTitle(docente == null ? "Nuovo Docente" : "Modifica Docente");
+            Window owner = getOwnerWindow();
+            if (owner != null) {
+                dialog.initOwner(owner);
+            }
 
             Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
-            btnOk.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
-                if (!controller.salvaSeValido()) {
-                    event.consume();
-                }
-            });
+            if (btnOk != null) {
+                btnOk.addEventFilter(ActionEvent.ACTION, event -> {
+                    if (!controller.salvaSeValido()) {
+                        event.consume();
+                    }
+                });
+            }
 
             Optional<ButtonType> result = dialog.showAndWait();
             if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -203,6 +230,16 @@ public class GestioneDocentiController implements Initializable {
                     Docente nuovo = controller.getDocente();
                     archivio.getDocentiArchivio().aggiungiDocente(nuovo);
                     masterData.add(nuovo);
+                } else {
+                    Docente aggiornato = controller.getDocente();
+                    int idx = masterData.indexOf(docente);
+                    if (idx >= 0) {
+                        if (aggiornato != null) {
+                            masterData.set(idx, aggiornato);
+                        } else {
+                            masterData.set(idx, docente);
+                        }
+                    }
                 }
                 tableDocenti.sort();
                 tableDocenti.refresh();
@@ -230,6 +267,10 @@ public class GestioneDocentiController implements Initializable {
         conferma.setTitle("Conferma eliminazione");
         conferma.setHeaderText("Eliminare il docente " + selezionato.getCognome() + " " + selezionato.getNome() + "?");
         conferma.setContentText("L'operazione non è reversibile.");
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            conferma.initOwner(owner);
+        }
 
         Optional<ButtonType> res = conferma.showAndWait();
         if (res.isPresent() && res.get() == ButtonType.OK) {
@@ -239,11 +280,22 @@ public class GestioneDocentiController implements Initializable {
         }
     }
 
+    private Window getOwnerWindow() {
+        if (tableDocenti != null && tableDocenti.getScene() != null) {
+            return tableDocenti.getScene().getWindow();
+        }
+        return null;
+    }
+
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);
         alert.setTitle(titolo);
         alert.setHeaderText(null);
         alert.setContentText(msg);
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
         alert.showAndWait();
     }
 }

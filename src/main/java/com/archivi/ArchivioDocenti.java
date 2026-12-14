@@ -38,15 +38,7 @@ public class ArchivioDocenti implements Serializable {
     }
 
     public boolean esisteEmail(String email) {
-        if (email == null) {
-            return false;
-        }
-        for (Docente d : listaDocenti) {
-            if (d.getEmail() != null && d.getEmail().equalsIgnoreCase(email.trim())) {
-                return true;
-            }
-        }
-        return false;
+        return getDocenteByEmail(email) != null;
     }
 
     public Docente getDocenteByEmail(String email) {

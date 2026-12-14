@@ -37,15 +37,7 @@ public class ArchivioAule implements Serializable {
     }
 
     public boolean esisteCodice(String codice) {
-        if (codice == null) {
-            return false;
-        }
-        for (Aula a : listaAule) {
-            if (a.getCodice() != null && a.getCodice().equalsIgnoreCase(codice.trim())) {
-                return true;
-            }
-        }
-        return false;
+        return getAulaByCodice(codice) != null;
     }
 
     public Aula getAulaByCodice(String codice) {

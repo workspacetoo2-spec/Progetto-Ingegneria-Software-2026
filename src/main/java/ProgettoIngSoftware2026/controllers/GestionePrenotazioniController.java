@@ -158,7 +158,7 @@ public class GestionePrenotazioniController implements Initializable {
 
     private void apriDialogPrenotazione(Prenotazione prenotazione) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/classibiblioteca/views/schedaprenotazione.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/schedaprenotazione.fxml"));
             DialogPane pane = loader.load();
 
             SchedaPrenotazioneController controller = loader.getController();
@@ -180,7 +180,7 @@ public class GestionePrenotazioniController implements Initializable {
             if (result.isPresent() && result.get() == ButtonType.OK) {
                 if (prenotazione == null) {
                     Prenotazione nuova = controller.getPrenotazione();
-                    archivio.getPrenotazioniArchivio().getLista().add(nuova);
+                    archivio.getPrenotazioniArchivio().aggiungiPrenotazione(nuova);
                     masterData.add(nuova);
                 }
                 tablePrenotazioni.sort();
@@ -194,23 +194,37 @@ public class GestionePrenotazioniController implements Initializable {
     }
 
     private void handleEliminaPrenotazione() {
-        Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
-        if (selezionata == null) {
-            mostraAvviso("Nessuna selezione", "Seleziona una prenotazione da eliminare.");
-            return;
-        }
+    Prenotazione selezionata = tablePrenotazioni.getSelectionModel().getSelectedItem();
+    if (selezionata == null) {
+        mostraAvviso("Nessuna selezione", "Seleziona una prenotazione da eliminare.");
+        return;
+    }
 
-        archivio.getPrenotazioniArchivio().getLista().remove(selezionata);
+    Alert conferma = new Alert(AlertType.CONFIRMATION);
+    conferma.setTitle("Conferma eliminazione");
+    conferma.setHeaderText("Eliminare la prenotazione selezionata?");
+    conferma.setContentText("Aula: " + selezionata.getCodiceAula()
+            + "\nDocente: " + selezionata.getEmailDocente()
+            + "\nDal " + selezionata.getDataInizio() + " al " + selezionata.getDataFine()
+            + "\nFascia oraria: " + selezionata.getOraInizio() + " - " + selezionata.getOraFine());
+
+    Optional<ButtonType> res = conferma.showAndWait();
+    if (res.isEmpty() || res.get() != ButtonType.OK) {
+        return;
+    }
+
+    if (archivio.getPrenotazioniArchivio().eliminaPrenotazione(selezionata)) {
         masterData.remove(selezionata);
         mainController.salvaArchivioSistema();
 
-        Alert alert = new Alert(AlertType.ERROR);
-        alert.setTitle("Eliminazione forzata");
-        alert.setHeaderText("Prenotazione eliminata forzatamente");
-        alert.setContentText("La prenotazione legata all'aula " + selezionata.getCodiceAula()
+        Alert info = new Alert(AlertType.INFORMATION);
+        info.setTitle("Eliminazione completata");
+        info.setHeaderText("Prenotazione eliminata");
+        info.setContentText("La prenotazione legata all'aula " + selezionata.getCodiceAula()
                 + " e al docente " + selezionata.getEmailDocente() + " è stata rimossa.");
-        alert.showAndWait();
+        info.showAndWait();
     }
+}
 
     private void mostraAvviso(String titolo, String msg) {
         Alert alert = new Alert(AlertType.WARNING);

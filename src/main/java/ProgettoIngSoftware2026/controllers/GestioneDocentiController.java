@@ -200,12 +200,22 @@ public class GestioneDocentiController implements Initializable {
 
     private void apriDialogDocente(Docente docente) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/DocenteEditDialog.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DocenteEditDialog.fxml"));
             DialogPane pane = loader.load();
 
             DocenteEditDialogController controller = loader.getController();
             controller.setDocentiEsistenti(archivio.getDocentiArchivio().getLista());
             controller.setDocente(docente);
+
+            // Abilita la X della finestra senza mostrare un pulsante Annulla extra
+            if (!pane.getButtonTypes().contains(ButtonType.CANCEL)) {
+                pane.getButtonTypes().add(ButtonType.CANCEL);
+            }
+            javafx.scene.Node cancelBtn = pane.lookupButton(ButtonType.CANCEL);
+            if (cancelBtn != null) {
+                cancelBtn.setVisible(false);
+                cancelBtn.setManaged(false);
+            }
 
             Dialog<ButtonType> dialog = new Dialog<>();
             dialog.setDialogPane(pane);
@@ -215,17 +225,9 @@ public class GestioneDocentiController implements Initializable {
                 dialog.initOwner(owner);
             }
 
-            Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
-            if (btnOk != null) {
-                btnOk.addEventFilter(ActionEvent.ACTION, event -> {
-                    if (!controller.salvaSeValido()) {
-                        event.consume();
-                    }
-                });
-            }
+            dialog.showAndWait();
 
-            Optional<ButtonType> result = dialog.showAndWait();
-            if (result.isPresent() && result.get() == ButtonType.OK) {
+            if (controller.isSalvato()) {
                 if (docente == null) {
                     Docente nuovo = controller.getDocente();
                     archivio.getDocentiArchivio().aggiungiDocente(nuovo);

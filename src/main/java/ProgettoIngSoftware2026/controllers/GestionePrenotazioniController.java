@@ -181,7 +181,7 @@ public class GestionePrenotazioniController implements Initializable {
 
     private void apriDialogPrenotazione(Prenotazione prenotazione) {
     try {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/schedaprenotazione.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/schedaprenotazione.fxml"));
         DialogPane pane = loader.load();
 
         SchedaPrenotazioneController controller = loader.getController();

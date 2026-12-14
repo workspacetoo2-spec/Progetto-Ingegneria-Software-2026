@@ -15,6 +15,10 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.TextField;
+import javafx.scene.Node;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 
 public class AulaEditDialogController implements Initializable {
 
@@ -71,6 +75,26 @@ public class AulaEditDialogController implements Initializable {
         AEDcodicefld.getScene().getWindow().hide();
     }
     }
+    
+    public void abilitaChiusuraX(Dialog<ButtonType> dialog) {
+    DialogPane pane = dialog.getDialogPane();
+    if (!pane.getButtonTypes().contains(ButtonType.CANCEL)) {
+        pane.getButtonTypes().add(ButtonType.CANCEL);
+    }
+    Node cancelBtn = pane.lookupButton(ButtonType.CANCEL);
+    if (cancelBtn != null) {
+        cancelBtn.setVisible(false);
+        cancelBtn.setManaged(false);
+    }
+
+    dialog.setResultConverter(buttonType -> {
+        if (buttonType == null || buttonType.getButtonData().isCancelButton()) {
+            salvato = false;
+            return null;
+        }
+        return buttonType;
+    });
+}
 
     public boolean salvaSeValido() {
         StringBuilder errorMessage = new StringBuilder();

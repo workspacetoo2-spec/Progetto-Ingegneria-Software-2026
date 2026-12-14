@@ -24,6 +24,10 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.Node;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 
 public class SchedaPrenotazioneController implements Initializable {
 
@@ -101,6 +105,25 @@ public class SchedaPrenotazioneController implements Initializable {
             if (p.getOraFine() != null) SPhourpickfin.getValueFactory().setValue(p.getOraFine().getHour());
         }
     }
+    public void abilitaChiusuraX(Dialog<ButtonType> dialog) {
+    DialogPane pane = dialog.getDialogPane();
+    if (!pane.getButtonTypes().contains(ButtonType.CANCEL)) {
+        pane.getButtonTypes().add(ButtonType.CANCEL);
+    }
+    Node cancelBtn = pane.lookupButton(ButtonType.CANCEL);
+    if (cancelBtn != null) {
+        cancelBtn.setVisible(false);
+        cancelBtn.setManaged(false);
+    }
+
+    dialog.setResultConverter(buttonType -> {
+        if (buttonType == null || buttonType.getButtonData().isCancelButton()) {
+            salvato = false;
+            return null;
+        }
+        return buttonType;
+    });
+}
 
     public Prenotazione getPrenotazione() {
         return prenotazione;

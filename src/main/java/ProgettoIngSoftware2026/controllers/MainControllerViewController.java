@@ -38,6 +38,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 public class MainControllerViewController implements Initializable {
@@ -50,6 +51,8 @@ public class MainControllerViewController implements Initializable {
 
     @FXML private TextField HMsearchbar;
     @FXML private MenuButton HMsearchtendina;
+    
+    @FXML private VBox centerVBox;
 
     @FXML private TableView<Prenotazione> tableAuleLibere;
     @FXML private TableColumn<Prenotazione, LocalDate> HMdatebegclm;
@@ -303,7 +306,7 @@ public class MainControllerViewController implements Initializable {
 
     @FXML
     private void handleApriGestioneAule(ActionEvent event) {
-        caricaVista("/ProgettoIngSoftware2026/views/GestioneAule.fxml", "AULE");
+        caricaVista("/views/GestioneAule.fxml", "AULE");
         if (gestioneAuleController != null) {
             gestioneAuleController.attivaGestione();
         }
@@ -311,7 +314,7 @@ public class MainControllerViewController implements Initializable {
 
     @FXML
     private void handleApriGestioneDocenti(ActionEvent event) {
-        caricaVista("/ProgettoIngSoftware2026/views/GestioneDocenti.fxml", "DOCENTI");
+        caricaVista("/views/GestioneDocenti.fxml", "DOCENTI");
         if (gestioneDocentiController != null) {
             gestioneDocentiController.attivaGestione();
         }
@@ -319,7 +322,7 @@ public class MainControllerViewController implements Initializable {
 
     @FXML
     private void handleApriGestionePrenotazioni(ActionEvent event) {
-        caricaVista("/ProgettoIngSoftware2026/views/GestionePrenotazione.fxml", "PRENOTAZIONI");
+        caricaVista("/views/GestionePrenotazioni.fxml", "PRENOTAZIONI");
         if (gestionePrenotazioniController != null) {
             gestionePrenotazioniController.attivaGestione();
         }

@@ -15,6 +15,10 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.TextField;
+import javafx.scene.Node;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 
 public class DocenteEditDialogController implements Initializable {
 
@@ -57,6 +61,25 @@ public class DocenteEditDialogController implements Initializable {
     public boolean isSalvato() {
         return salvato;
     }
+    public void abilitaChiusuraX(Dialog<ButtonType> dialog) {
+    DialogPane pane = dialog.getDialogPane();
+    if (!pane.getButtonTypes().contains(ButtonType.CANCEL)) {
+        pane.getButtonTypes().add(ButtonType.CANCEL);
+    }
+    Node cancelBtn = pane.lookupButton(ButtonType.CANCEL);
+    if (cancelBtn != null) {
+        cancelBtn.setVisible(false);
+        cancelBtn.setManaged(false);
+    }
+
+    dialog.setResultConverter(buttonType -> {
+        if (buttonType == null || buttonType.getButtonData().isCancelButton()) {
+            salvato = false;
+            return null;
+        }
+        return buttonType;
+    });
+}
 
     @FXML
     private void handleSalva(ActionEvent event) {

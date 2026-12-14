@@ -182,7 +182,7 @@ public class GestioneAuleController implements Initializable {
 
     private void apriDialogAula(Aula aula) {
     try {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/AulaEditDialog.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/AulaEditDialog.fxml"));
         DialogPane pane = loader.load();
 
         AulaEditDialogController controller = loader.getController();

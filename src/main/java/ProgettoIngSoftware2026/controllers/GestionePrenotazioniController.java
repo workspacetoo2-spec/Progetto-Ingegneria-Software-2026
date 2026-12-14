@@ -180,57 +180,49 @@ public class GestionePrenotazioniController implements Initializable {
     }
 
     private void apriDialogPrenotazione(Prenotazione prenotazione) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/schedaprenotazione.fxml"));
-            DialogPane pane = loader.load();
+    try {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/schedaprenotazione.fxml"));
+        DialogPane pane = loader.load();
 
-            SchedaPrenotazioneController controller = loader.getController();
-            controller.setArchivio(archivio);
-            controller.setPrenotazione(prenotazione);
+        SchedaPrenotazioneController controller = loader.getController();
+        controller.setArchivio(archivio);
+        controller.setPrenotazione(prenotazione);
 
-            Dialog<ButtonType> dialog = new Dialog<>();
-            dialog.setDialogPane(pane);
-            dialog.setTitle(prenotazione == null ? "Nuova Prenotazione" : "Modifica Prenotazione");
-            Window owner = getOwnerWindow();
-            if (owner != null) {
-                dialog.initOwner(owner);
-            }
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setDialogPane(pane);
+        dialog.setTitle(prenotazione == null ? "Nuova Prenotazione" : "Modifica Prenotazione");
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            dialog.initOwner(owner);
+        }
 
-            Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
-            if (btnOk != null) {
-                btnOk.addEventFilter(ActionEvent.ACTION, event -> {
-                    if (!controller.salvaSeValido()) {
-                        event.consume();
-                    }
-                });
-            }
+        dialog.showAndWait();
 
-            Optional<ButtonType> result = dialog.showAndWait();
-            if (result.isPresent() && result.get() == ButtonType.OK) {
-                if (prenotazione == null) {
-                    Prenotazione nuova = controller.getPrenotazione();
-                    archivio.getPrenotazioniArchivio().aggiungiPrenotazione(nuova);
-                    masterData.add(nuova);
-                } else {
-                    Prenotazione aggiornata = controller.getPrenotazione();
-                    int idx = masterData.indexOf(prenotazione);
-                    if (idx >= 0) {
-                        if (aggiornata != null) {
-                            masterData.set(idx, aggiornata);
-                        } else {
-                            masterData.set(idx, prenotazione);
-                        }
+        if (controller.isSalvato()) {
+            if (prenotazione == null) {
+                Prenotazione nuova = controller.getPrenotazione();
+                archivio.getPrenotazioniArchivio().aggiungiPrenotazione(nuova);
+                masterData.add(nuova);
+            } else {
+                Prenotazione aggiornata = controller.getPrenotazione();
+                int idx = masterData.indexOf(prenotazione);
+                if (idx >= 0) {
+                    if (aggiornata != null) {
+                        masterData.set(idx, aggiornata);
+                    } else {
+                        masterData.set(idx, prenotazione);
                     }
                 }
-                tablePrenotazioni.sort();
-                tablePrenotazioni.refresh();
-                mainController.salvaArchivioSistema();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            mostraAvviso("Errore", "Impossibile aprire la scheda prenotazione.");
+            tablePrenotazioni.sort();
+            tablePrenotazioni.refresh();
+            mainController.salvaArchivioSistema();
         }
+    } catch (IOException e) {
+        e.printStackTrace();
+        mostraAvviso("Errore", "Impossibile aprire la scheda prenotazione.");
     }
+}
 
     public void applicaFiltroRicerca(String criterio, String query) {
         if ("Codice aula".equals(criterio)) {

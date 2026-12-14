@@ -15,7 +15,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 
 public class AulaEditDialogController implements Initializable {
 
@@ -68,10 +67,9 @@ public class AulaEditDialogController implements Initializable {
     @FXML
     private void handleSalva(ActionEvent event) {
         if (salvaSeValido()) {
-            salvato = true;
-            Stage stage = (Stage) AEDcodicefld.getScene().getWindow();
-            stage.close();
-        }
+        salvato = true;
+        AEDcodicefld.getScene().getWindow().hide();
+    }
     }
 
     public boolean salvaSeValido() {

@@ -17,7 +17,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -182,57 +181,49 @@ public class GestioneAuleController implements Initializable {
     }
 
     private void apriDialogAula(Aula aula) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/AulaEditDialog.fxml"));
-            DialogPane pane = loader.load();
+    try {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/AulaEditDialog.fxml"));
+        DialogPane pane = loader.load();
 
-            AulaEditDialogController controller = loader.getController();
-            controller.setAuleEsistenti(archivio.getAuleArchivio().getLista());
-            controller.setAula(aula);
+        AulaEditDialogController controller = loader.getController();
+        controller.setAuleEsistenti(archivio.getAuleArchivio().getLista());
+        controller.setAula(aula);
 
-            Dialog<ButtonType> dialog = new Dialog<>();
-            dialog.setDialogPane(pane);
-            dialog.setTitle(aula == null ? "Nuova Aula" : "Modifica Aula");
-            Window owner = getOwnerWindow();
-            if (owner != null) {
-                dialog.initOwner(owner);
-            }
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setDialogPane(pane);
+        dialog.setTitle(aula == null ? "Nuova Aula" : "Modifica Aula");
+        Window owner = getOwnerWindow();
+        if (owner != null) {
+            dialog.initOwner(owner);
+        }
 
-            Button btnOk = (Button) pane.lookupButton(ButtonType.OK);
-            if (btnOk != null) {
-                btnOk.addEventFilter(ActionEvent.ACTION, event -> {
-                    if (!controller.salvaSeValido()) {
-                        event.consume();
-                    }
-                });
-            }
+        dialog.showAndWait();
 
-            Optional<ButtonType> result = dialog.showAndWait();
-            if (result.isPresent() && result.get() == ButtonType.OK) {
-                if (aula == null) {
-                    Aula nuova = controller.getAula();
-                    archivio.getAuleArchivio().aggiungiAula(nuova);
-                    masterData.add(nuova);
-                } else {
-                    Aula aggiornata = controller.getAula();
-                    int idx = masterData.indexOf(aula);
-                    if (idx >= 0) {
-                        if (aggiornata != null) {
-                            masterData.set(idx, aggiornata);
-                        } else {
-                            masterData.set(idx, aula);
-                        }
+        if (controller.isSalvato()) {
+            if (aula == null) {
+                Aula nuova = controller.getAula();
+                archivio.getAuleArchivio().aggiungiAula(nuova);
+                masterData.add(nuova);
+            } else {
+                Aula aggiornata = controller.getAula();
+                int idx = masterData.indexOf(aula);
+                if (idx >= 0) {
+                    if (aggiornata != null) {
+                        masterData.set(idx, aggiornata);
+                    } else {
+                        masterData.set(idx, aula);
                     }
                 }
-                tableAule.sort();
-                tableAule.refresh();
-                mainController.salvaArchivioSistema();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            mostraAvviso("Errore", "Impossibile aprire la scheda aula.");
+            tableAule.sort();
+            tableAule.refresh();
+            mainController.salvaArchivioSistema();
         }
+    } catch (IOException e) {
+        e.printStackTrace();
+        mostraAvviso("Errore", "Impossibile aprire la scheda aula.");
     }
+}
 
     private void handleEliminaAula() {
         Aula selezionata = tableAule.getSelectionModel().getSelectedItem();

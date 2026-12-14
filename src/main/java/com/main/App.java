@@ -14,7 +14,7 @@ import javafx.stage.Stage;
 
 public class App extends Application {
 
-    private static final String FXML_PRINCIPALE = "/ProgettoIngSoftware2026/views/MainControllerView.fxml";
+    private static final String FXML_PRINCIPALE = "/views/MainControllerView.fxml";
 
     private Archivio archivio;
 

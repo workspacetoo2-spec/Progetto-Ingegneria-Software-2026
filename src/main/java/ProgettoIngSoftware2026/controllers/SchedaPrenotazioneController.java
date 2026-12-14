@@ -24,7 +24,6 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 
 public class SchedaPrenotazioneController implements Initializable {
 
@@ -115,8 +114,7 @@ public class SchedaPrenotazioneController implements Initializable {
     private void handleSalva(ActionEvent event) {
         if (salvaSeValido()) {
             salvato = true;
-            Stage stage = (Stage) SPmailfld.getScene().getWindow();
-            stage.close();
+            SPmailfld.getScene().getWindow().hide();
         }
     }
 

@@ -6,14 +6,16 @@ package ProgettoIngSoftware2026.controllers;
 
 import ProgettoIngSoftware2026.entita.Docente;
 import java.net.URL;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 
 public class DocenteEditDialogController implements Initializable {
 
@@ -23,6 +25,7 @@ public class DocenteEditDialogController implements Initializable {
 
     private Docente docente;
     private List<Docente> docentiEsistenti = new ArrayList<>();
+    private boolean salvato = false;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -34,6 +37,7 @@ public class DocenteEditDialogController implements Initializable {
 
     public void setDocente(Docente docente) {
         this.docente = docente;
+        this.salvato = false;
         if (docente == null) {
             DEDmailfld.setText("");
             DEDmailfld.setDisable(false);
@@ -51,6 +55,19 @@ public class DocenteEditDialogController implements Initializable {
         return docente;
     }
 
+    public boolean isSalvato() {
+        return salvato;
+    }
+
+    @FXML
+    private void handleSalva(ActionEvent event) {
+        if (salvaSeValido()) {
+            salvato = true;
+            Stage stage = (Stage) DEDmailfld.getScene().getWindow();
+            stage.close();
+        }
+    }
+
     public boolean salvaSeValido() {
         StringBuilder errorMessage = new StringBuilder();
 
@@ -63,34 +80,33 @@ public class DocenteEditDialogController implements Initializable {
 
         Docente temp = new Docente(cognome, nome, email);
         if (email.isEmpty() || !temp.isEmailValida()) {
-        errorMessage.append("L'email deve terminare con ").append(Docente.DOMINIO_DOCENTI).append("\n");
+            errorMessage.append("L'email deve terminare con ").append(Docente.DOMINIO_DOCENTI).append("\n");
         }
 
         if (!DEDmailfld.isDisabled()) {
-        for (Docente d : docentiEsistenti) {
-            if (d != null && d.getEmail() != null && d.getEmail().equalsIgnoreCase(email)) {
-                errorMessage.append("Esiste già un docente con email ").append(email).append("!\n");
-                break;
+            for (Docente d : docentiEsistenti) {
+                if (d != null && d.getEmail() != null && d.getEmail().equalsIgnoreCase(email)) {
+                    errorMessage.append("Esiste già un docente con email ").append(email).append("!\n");
+                    break;
+                }
             }
         }
-    }
 
-    if (errorMessage.length() > 0) {
-        Alert alert = new Alert(AlertType.ERROR);
-        alert.setTitle("Campi non validi");
-        alert.setHeaderText(null);
-        alert.setContentText(errorMessage.toString());
-        alert.showAndWait();
-        return false;
-    }
+        if (errorMessage.length() > 0) {
+            Alert alert = new Alert(AlertType.ERROR);
+            alert.setTitle("Campi non validi");
+            alert.setHeaderText(null);
+            alert.setContentText(errorMessage.toString());
+            alert.showAndWait();
+            return false;
+        }
 
-    if (docente == null) {
-        docente = temp;
-    } else {
-        docente.setCognome(cognome);
-        docente.setNome(nome);
+        if (docente == null) {
+            docente = temp;
+        } else {
+            docente.setCognome(cognome);
+            docente.setNome(nome);
+        }
+        return true;
     }
-    return true;
-    }
-    
 }

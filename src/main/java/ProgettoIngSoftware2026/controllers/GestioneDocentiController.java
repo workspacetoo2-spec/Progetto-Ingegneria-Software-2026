@@ -75,6 +75,37 @@ public class GestioneDocentiController implements Initializable {
         configuraBarraRicerca();
         configuraBottoni();
     }
+    
+    
+    public void applicaFiltroRicerca(String criterio, String query) {
+    if ("Cognome".equals(criterio)) {
+        filtroAttivo = "COGNOME";
+    } else if ("Email".equals(criterio)) {
+        filtroAttivo = "EMAIL";
+    }
+
+    String q = (query == null) ? "" : query.trim().toLowerCase();
+
+    if (filteredData == null) {
+        return;
+    }
+
+    filteredData.setPredicate(d -> {
+        if (q.isEmpty()) {
+            return true;
+        }
+        switch (filtroAttivo) {
+            case "COGNOME":
+                return d.getCognome() != null
+                        && d.getCognome().toLowerCase().contains(q);
+            case "EMAIL":
+                return d.getEmail() != null
+                        && d.getEmail().toLowerCase().contains(q);
+            default:
+                return true;
+        }
+    });
+}
 
     private void configuraBarraRicerca() {
         TextField searchBar = mainController.getHMsearchbar();

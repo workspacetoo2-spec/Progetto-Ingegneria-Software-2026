@@ -82,14 +82,26 @@ public class Prenotazione implements Serializable {
 }
     
     public boolean occupaData(LocalDate dataTarget) {
-        if (dataInizio == null || dataTarget == null) return false;
-        if (!ricorrenzaSettimanale) {
-            return dataInizio.equals(dataTarget);
-        }
-        LocalDate fine = (dataFine != null) ? dataFine : dataInizio;
-        if (dataTarget.isBefore(dataInizio) || dataTarget.isAfter(fine)) return false;
-        return dataTarget.getDayOfWeek() == dataInizio.getDayOfWeek();
+    if (dataInizio == null || dataTarget == null) {
+        return false;
     }
+
+    LocalDate fineEffettiva = (dataFine != null && !dataFine.isBefore(dataInizio))
+            ? dataFine
+            : dataInizio;
+
+    if (dataTarget.isBefore(dataInizio) || dataTarget.isAfter(fineEffettiva)) {
+        return false;
+    }
+
+    if (!ricorrenzaSettimanale) {
+        // Intervallo continuo [dataInizio, fineEffettiva]: include tutti i giorni intermedi
+        return true;
+    }
+
+    // Ricorrenza settimanale: stesso giorno della settimana da dataInizio fino a fineEffettiva
+    return dataTarget.getDayOfWeek() == dataInizio.getDayOfWeek();
+}
 
     public boolean siSovrappone(String aulaTarget, LocalDate dataTarget, LocalTime inizioTarget, LocalTime fineTarget) {
         if (codiceAula == null || aulaTarget == null || oraInizio == null || oraFine == null) return false;

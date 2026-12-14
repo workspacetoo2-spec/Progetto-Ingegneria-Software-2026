@@ -51,7 +51,8 @@ public class GestioneDocentiController implements Initializable {
         GDcognomeclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCognome()));
         GDnomeclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getNome()));
         GDmailclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmail()));
-
+        GDcognomeclm.setComparator(String.CASE_INSENSITIVE_ORDER);
+        GDnomeclm.setComparator(String.CASE_INSENSITIVE_ORDER);
         tableDocenti.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         filteredData = new FilteredList<>(masterData, p -> true);
@@ -147,7 +148,7 @@ public class GestioneDocentiController implements Initializable {
 
     private void apriDialogDocente(Docente docente) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/classibiblioteca/views/docenteeditdialog.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ProgettoIngSoftware2026/views/DocenteEditDialog.fxml"));
             DialogPane pane = loader.load();
 
             DocenteEditDialogController controller = loader.getController();
@@ -169,7 +170,7 @@ public class GestioneDocentiController implements Initializable {
             if (result.isPresent() && result.get() == ButtonType.OK) {
                 if (docente == null) {
                     Docente nuovo = controller.getDocente();
-                    archivio.getDocentiArchivio().getLista().add(nuovo);
+                    archivio.getDocentiArchivio().aggiungiDocente(nuovo);
                     masterData.add(nuovo);
                 }
                 tableDocenti.sort();
@@ -189,7 +190,7 @@ public class GestioneDocentiController implements Initializable {
             return;
         }
 
-        if (haPrenotazioniInCorso(selezionato.getEmail())) {
+        if (archivio.getPrenotazioniArchivio().haPrenotazioniInCorsoPerDocente(selezionato.getEmail())) {
             mostraAvviso("Operazione bloccata", "Impossibile eliminare il docente: ha prenotazioni in corso.");
             return;
         }
@@ -201,23 +202,10 @@ public class GestioneDocentiController implements Initializable {
 
         Optional<ButtonType> res = conferma.showAndWait();
         if (res.isPresent() && res.get() == ButtonType.OK) {
-            archivio.getDocentiArchivio().getLista().remove(selezionato);
+            archivio.getDocentiArchivio().eliminaDocente(selezionato);
             masterData.remove(selezionato);
             mainController.salvaArchivioSistema();
         }
-    }
-
-    private boolean haPrenotazioniInCorso(String emailDocente) {
-        LocalDate oggi = LocalDate.now();
-        for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
-            if (p.getEmailDocente() != null && p.getEmailDocente().equalsIgnoreCase(emailDocente)) {
-                LocalDate fine = (p.getDataFine() != null) ? p.getDataFine() : p.getDataInizio();
-                if (fine != null && !fine.isBefore(oggi)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     private void mostraAvviso(String titolo, String msg) {

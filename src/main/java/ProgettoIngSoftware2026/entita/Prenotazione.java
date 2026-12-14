@@ -8,6 +8,8 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
+import java.util.List;
+import java.util.ArrayList;
 
 public class Prenotazione implements Serializable {
 
@@ -56,6 +58,29 @@ public class Prenotazione implements Serializable {
     public boolean isRicorrenzaSettimanale() { return ricorrenzaSettimanale; }
     public void setRicorrenzaSettimanale(boolean ricorrenzaSettimanale) { this.ricorrenzaSettimanale = ricorrenzaSettimanale; }
 
+    public List<LocalDate> getDateCoinvolte() {
+    List<LocalDate> date = new ArrayList<>();
+    if (dataInizio == null) {
+        return date;
+    }
+    LocalDate fineEffettiva = (dataFine != null && !dataFine.isBefore(dataInizio)) ? dataFine : dataInizio;
+
+    if (!ricorrenzaSettimanale) {
+        LocalDate corrente = dataInizio;
+        while (!corrente.isAfter(fineEffettiva)) {
+            date.add(corrente);
+            corrente = corrente.plusDays(1);
+        }
+    } else {
+        LocalDate corrente = dataInizio;
+        while (!corrente.isAfter(fineEffettiva)) {
+            date.add(corrente);
+            corrente = corrente.plusWeeks(1);
+        }
+    }
+    return date;
+}
+    
     public boolean occupaData(LocalDate dataTarget) {
         if (dataInizio == null || dataTarget == null) return false;
         if (!ricorrenzaSettimanale) {

@@ -26,6 +26,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -37,6 +38,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.control.RadioButton;
 
 public class MainControllerViewController implements Initializable {
 
@@ -55,8 +57,8 @@ public class MainControllerViewController implements Initializable {
     @FXML private TableColumn<Prenotazione, LocalTime> HMhourbegclm;
     @FXML private TableColumn<Prenotazione, LocalTime> HMhourfinclm;
     @FXML private TableColumn<Prenotazione, String> HMaulaclm;
-    @FXML private TableColumn<Prenotazione, String> HMdocenticlm;
 
+    @FXML private RadioButton HMradioricorr;
     @FXML private Button HMcercalibbutton;
     @FXML private DatePicker HMdatapickinizio;
     @FXML private DatePicker HMdatapickfine;
@@ -69,7 +71,7 @@ public class MainControllerViewController implements Initializable {
 
     private Archivio archivio;
     private Path savePath;
-    private Parent vistaRicercaCenter;
+    private Node vistaRicercaCenter;
     private String vistaCorrente = "RICERCA";
 
     private ObservableList<Prenotazione> righeRisultati;
@@ -80,13 +82,33 @@ public class MainControllerViewController implements Initializable {
         HMhourpickfine.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 23, 11));
         HMdatapickinizio.setValue(LocalDate.now());
         HMdatapickfine.setValue(LocalDate.now());
+        
+        HMdatapickfine.setValue(HMdatapickinizio.getValue());
+        HMdatapickfine.setDisable(true);
 
+        HMradioricorr.setOnAction(e -> {
+        boolean ricorrente = HMradioricorr.isSelected();
+        HMdatapickfine.setDisable(!ricorrente);
+        if (!ricorrente && HMdatapickinizio.getValue() != null) {
+            HMdatapickfine.setValue(HMdatapickinizio.getValue());
+        } else if (ricorrente && HMdatapickinizio.getValue() != null) {
+            LocalDate minFine = HMdatapickinizio.getValue().plusDays(7);
+            if (HMdatapickfine.getValue() == null || HMdatapickfine.getValue().isBefore(minFine)) {
+                HMdatapickfine.setValue(minFine);
+            }
+        }
+    });
+
+        HMdatapickinizio.setOnAction(e -> {
+            if (!HMradioricorr.isSelected() && HMdatapickinizio.getValue() != null) {
+            HMdatapickfine.setValue(HMdatapickinizio.getValue());
+        }
+    });
         HMdatebegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataInizio()));
         HMdatefinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getDataFine()));
         HMhourbegclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraInizio()));
         HMhourfinclm.setCellValueFactory(cd -> new SimpleObjectProperty<>(cd.getValue().getOraFine()));
         HMaulaclm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getCodiceAula()));
-        HMdocenticlm.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getEmailDocente()));
 
         righeRisultati = FXCollections.observableArrayList();
         tableAuleLibere.setItems(righeRisultati);
@@ -108,13 +130,6 @@ public class MainControllerViewController implements Initializable {
         return archivio;
     }
 
-    public void setSavePath(Path savePath) {
-        this.savePath = savePath;
-    }
-
-    public Path getSavePath() {
-        return savePath;
-    }
 
     public TextField getHMsearchbar() { return HMsearchbar; }
     public MenuButton getHMsearchtendina() { return HMsearchtendina; }
@@ -132,95 +147,102 @@ public class MainControllerViewController implements Initializable {
     }
 
     @FXML
-    private void handleCercaAuleLibere(ActionEvent event) {
-        if (archivio == null) {
-            mostraErrore("Archivio non caricato", "Archivio non disponibile.");
-            return;
-        }
-
-        mainBorderPane.setCenter(vistaRicercaCenter);
-        vistaCorrente = "RICERCA";
-        HMsearchbar.setDisable(true);
-        HMsearchtendina.setDisable(true);
-        HMbuttoncrea.setDisable(true);
-        HMbuttonmodifica.setDisable(true);
-        HMbuttonelimina.setDisable(true);
-
-        LocalDate beg = HMdatapickinizio.getValue();
-        LocalDate fin = HMdatapickfine.getValue();
-        if (beg == null || fin == null) {
-            mostraErrore("Date mancanti", "Seleziona data inizio e data fine.");
-            return;
-        }
-        if (fin.isBefore(beg)) {
-            mostraErrore("Intervallo non valido", "La data fine non può essere precedente alla data inizio.");
-            return;
-        }
-
-        int hBeg = HMhourpickinizio.getValue();
-        int hFin = HMhourpickfine.getValue();
-        if (hBeg >= hFin) {
-            mostraErrore("Orario non valido", "L'ora di inizio deve essere precedente all'ora di fine.");
-            return;
-        }
-
-        LocalTime oraBeg = LocalTime.of(hBeg, 0);
-        LocalTime oraFin = LocalTime.of(hFin, 0);
-
-        List<LocalDate> dateDaControllare = new ArrayList<>();
-        if (beg.equals(fin)) {
-            dateDaControllare.add(beg);
-        } else {
-            DayOfWeek giornoSettimana = beg.getDayOfWeek();
-            for (LocalDate d = beg; !d.isAfter(fin); d = d.plusWeeks(1)) {
-                if (d.getDayOfWeek() == giornoSettimana) {
-                    dateDaControllare.add(d);
-                }
-            }
-        }
-
-        List<Prenotazione> libereTrovate = new ArrayList<>();
-        for (LocalDate d : dateDaControllare) {
-            for (Aula aula : archivio.getAuleArchivio().getLista()) {
-                boolean occupata = false;
-                for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
-                    if (p.siSovrappone(aula.getCodice(), d, oraBeg, oraFin)) {
-                        occupata = true;
-                        break;
-                    }
-                }
-                if (!occupata) {
-                    // Senza prenotazione: emailDocente vuoto ("") e singola data d
-                    libereTrovate.add(new Prenotazione(
-                            "", aula.getCodice(), "", "", d, d, oraBeg, oraFin, false
-                    ));
-                }
-            }
-        }
-
-        libereTrovate.sort(
-                Comparator.comparing(Prenotazione::getDataInizio)
-                          .thenComparing(Prenotazione::getOraInizio)
-                          .thenComparing(Prenotazione::getCodiceAula, String.CASE_INSENSITIVE_ORDER)
-                          .thenComparing(Prenotazione::getEmailDocente, String.CASE_INSENSITIVE_ORDER)
-        );
-
-        righeRisultati.setAll(libereTrovate);
+private void handleCercaAuleLibere(ActionEvent event) {
+    if (archivio == null) {
+        mostraErrore("Archivio non caricato", "Archivio non disponibile.");
+        return;
     }
+
+    mainBorderPane.setCenter(vistaRicercaCenter);
+    vistaCorrente = "RICERCA";
+    HMsearchbar.setDisable(true);
+    HMsearchtendina.setDisable(true);
+    HMbuttoncrea.setDisable(true);
+    HMbuttonmodifica.setDisable(true);
+    HMbuttonelimina.setDisable(true);
+
+    LocalDate beg = HMdatapickinizio.getValue();
+    boolean ricorrente = HMradioricorr != null && HMradioricorr.isSelected();
+    LocalDate fin = ricorrente ? HMdatapickfine.getValue() : beg;
+
+    if (beg == null || fin == null) {
+        mostraErrore("Date mancanti", "Seleziona data inizio e data fine.");
+        return;
+    }
+    if (fin.isBefore(beg)) {
+        mostraErrore("Intervallo non valido", "La data fine non può essere precedente alla data inizio.");
+        return;
+    }
+    if (!ricorrente && !fin.equals(beg)) {
+        mostraErrore("Date non coerenti", "Senza ricorrenza settimanale, la data fine deve coincidere con la data inizio.");
+        return;
+    }
+    if (ricorrente && fin.isBefore(beg.plusDays(7))) {
+        mostraErrore("Intervallo troppo breve", "Con ricorrenza settimanale, la data fine deve essere almeno 7 giorni dopo la data inizio.");
+        return;
+    }
+
+    int hBeg = HMhourpickinizio.getValue();
+    int hFin = HMhourpickfine.getValue();
+    if (hBeg >= hFin) {
+        mostraErrore("Orario non valido", "L'ora di inizio deve essere precedente all'ora di fine.");
+        return;
+    }
+
+    LocalTime oraBeg = LocalTime.of(hBeg, 0);
+    LocalTime oraFin = LocalTime.of(hFin, 0);
+
+    List<LocalDate> dateDaControllare = new ArrayList<>();
+    if (!ricorrente) {
+        dateDaControllare.add(beg);
+    } else {
+        for (LocalDate d = beg; !d.isAfter(fin); d = d.plusWeeks(1)) {
+            dateDaControllare.add(d);
+        }
+    }
+
+    List<Prenotazione> libereTrovate = new ArrayList<>();
+    for (LocalDate d : dateDaControllare) {
+        for (Aula aula : archivio.getAuleArchivio().getLista()) {
+            if (aula.getCodice() == null) continue;
+            boolean occupata = false;
+            for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
+                if (aula.getCodice().equalsIgnoreCase(p.getCodiceAula())
+                        && p.siSovrapponeInDataEOra(d, oraBeg, oraFin)) {
+                    occupata = true;
+                    break;
+                }
+            }
+            if (!occupata) {
+                libereTrovate.add(new Prenotazione(
+                        "", aula.getCodice(), "", "", d, d, oraBeg, oraFin, false
+                ));
+            }
+        }
+    }
+
+    libereTrovate.sort(
+            Comparator.comparing(Prenotazione::getDataInizio)
+                      .thenComparing(Prenotazione::getOraInizio)
+                      .thenComparing(Prenotazione::getCodiceAula, String.CASE_INSENSITIVE_ORDER)
+    );
+
+    righeRisultati.setAll(libereTrovate);
+}
 
     @FXML
     private void handleApriGestioneDocenti(ActionEvent event) {
-        caricaVista("/classibiblioteca/views/gestionedocenti.fxml", "DOCENTI");
+        caricaVista("/ProgettoIngSoftware2026/views/GestioneDocenti.fxml", "DOCENTI");
     }
 
     @FXML
     private void handleApriGestioneAule(ActionEvent event) {
-        caricaVista("/classibiblioteca/views/gestioneaule.fxml", "AULE");
+        caricaVista("/ProgettoIngSoftware2026/views/GestioneAule.fxml", "AULE");
     }
 
     @FXML
     private void handleApriGestionePrenotazioni(ActionEvent event) {
-        caricaVista("/classibiblioteca/views/gestioneprenotazione.fxml", "PRENOTAZIONI");
+        caricaVista("/ProgettoIngSoftware2026/views/GestionePrenotazione.fxml", "PRENOTAZIONI");
     }
 
     private void caricaVista(String fxmlPath, String tipo) {

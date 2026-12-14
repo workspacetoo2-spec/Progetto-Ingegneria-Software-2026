@@ -7,6 +7,7 @@ package ProgettoIngSoftware2026.controllers;
 import ProgettoIngSoftware2026.entita.Docente;
 import java.net.URL;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -21,14 +22,14 @@ public class DocenteEditDialogController implements Initializable {
     @FXML private TextField DEDnomefld;
 
     private Docente docente;
-    private List<Docente> docentiEsistenti;
+    private List<Docente> docentiEsistenti = new ArrayList<>();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
     }
 
     public void setDocentiEsistenti(List<Docente> docentiEsistenti) {
-        this.docentiEsistenti = docentiEsistenti;
+        this.docentiEsistenti = (docentiEsistenti != null) ? docentiEsistenti : new ArrayList<>();
     }
 
     public void setDocente(Docente docente) {
@@ -51,44 +52,45 @@ public class DocenteEditDialogController implements Initializable {
     }
 
     public boolean salvaSeValido() {
-        String errorMessage = "";
+        StringBuilder errorMessage = new StringBuilder();
 
         String email = DEDmailfld.getText() != null ? DEDmailfld.getText().trim() : "";
         String cognome = DEDcognomefld.getText() != null ? DEDcognomefld.getText().trim() : "";
         String nome = DEDnomefld.getText() != null ? DEDnomefld.getText().trim() : "";
 
-        if (cognome.isEmpty()) errorMessage += "Cognome non valido!\n";
-        if (nome.isEmpty()) errorMessage += "Nome non valido!\n";
+        if (cognome.isEmpty()) errorMessage.append("Cognome non valido!\n");
+        if (nome.isEmpty()) errorMessage.append("Nome non valido!\n");
 
         Docente temp = new Docente(cognome, nome, email);
         if (email.isEmpty() || !temp.isEmailValida()) {
-            errorMessage += "L'email deve terminare con " + Docente.DOMINIO_DOCENTI + "\n";
+        errorMessage.append("L'email deve terminare con ").append(Docente.DOMINIO_DOCENTI).append("\n");
         }
 
-        if (!DEDmailfld.isDisabled() && docentiEsistenti != null) {
-            for (Docente d : docentiEsistenti) {
-                if (d.getEmail() != null && d.getEmail().equalsIgnoreCase(email)) {
-                    errorMessage += "Esiste già un docente con email " + email + "!\n";
-                    break;
-                }
+        if (!DEDmailfld.isDisabled()) {
+        for (Docente d : docentiEsistenti) {
+            if (d != null && d.getEmail() != null && d.getEmail().equalsIgnoreCase(email)) {
+                errorMessage.append("Esiste già un docente con email ").append(email).append("!\n");
+                break;
             }
         }
-
-        if (!errorMessage.isEmpty()) {
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Campi non validi");
-            alert.setHeaderText(null);
-            alert.setContentText(errorMessage);
-            alert.showAndWait();
-            return false;
-        }
-
-        if (docente == null) {
-            docente = temp;
-        } else {
-            docente.setCognome(cognome);
-            docente.setNome(nome);
-        }
-        return true;
     }
+
+    if (errorMessage.length() > 0) {
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Campi non validi");
+        alert.setHeaderText(null);
+        alert.setContentText(errorMessage.toString());
+        alert.showAndWait();
+        return false;
+    }
+
+    if (docente == null) {
+        docente = temp;
+    } else {
+        docente.setCognome(cognome);
+        docente.setNome(nome);
+    }
+    return true;
+    }
+    
 }

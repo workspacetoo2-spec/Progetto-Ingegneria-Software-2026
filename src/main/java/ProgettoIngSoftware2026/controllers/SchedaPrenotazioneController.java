@@ -9,10 +9,11 @@ import ProgettoIngSoftware2026.entita.Aula;
 import ProgettoIngSoftware2026.entita.Docente;
 import ProgettoIngSoftware2026.entita.Prenotazione;
 import java.net.URL;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ResourceBundle;
+import java.util.List;
+import java.util.ArrayList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -164,12 +165,18 @@ public class SchedaPrenotazioneController implements Initializable {
             mostraErrore("L'ora di inizio deve essere precedente all'ora di fine.");
             return false;
         }
-
         LocalTime oraBeg = LocalTime.of(hBeg, 0);
         LocalTime oraFin = LocalTime.of(hFin, 0);
-
-        // Controllo sovrapposizione: data singola oppure stesso giorno della settimana fino a dataFin
+        List<LocalDate> dateDaControllare = new ArrayList<>();
         if (!ricorrente) {
+            dateDaControllare.add(dataBeg);
+        } else {
+            for (LocalDate d = dataBeg; !d.isAfter(dataFin); d = d.plusWeeks(1)) {
+            dateDaControllare.add(d);
+            }
+        }
+
+        for (LocalDate d : dateDaControllare) {
             if (isAulaOccupata(aulaTrovata.getCodice(), dataBeg, oraBeg, oraFin)) {
                 mostraErrore("L'aula è già occupata in quella data e fascia oraria.");
                 return false;
@@ -177,20 +184,6 @@ public class SchedaPrenotazioneController implements Initializable {
             if (isDocenteOccupato(docenteTrovato.getEmail(), dataBeg, oraBeg, oraFin)) {
                 mostraErrore("Il docente ha già una prenotazione in quella data e fascia oraria.");
                 return false;
-            }
-        } else {
-            DayOfWeek giorno = dataBeg.getDayOfWeek();
-            for (LocalDate d = dataBeg; !d.isAfter(dataFin); d = d.plusWeeks(1)) {
-                if (d.getDayOfWeek() == giorno) {
-                    if (isAulaOccupata(aulaTrovata.getCodice(), d, oraBeg, oraFin)) {
-                        mostraErrore("Sovrapposizione rilevata in data " + d + " per l'aula " + aulaTrovata.getCodice() + ".");
-                        return false;
-                    }
-                    if (isDocenteOccupato(docenteTrovato.getEmail(), d, oraBeg, oraFin)) {
-                        mostraErrore("Sovrapposizione rilevata in data " + d + " per il docente " + docenteTrovato.getEmail() + ".");
-                        return false;
-                    }
-                }
             }
         }
 
@@ -216,7 +209,8 @@ public class SchedaPrenotazioneController implements Initializable {
     private boolean isAulaOccupata(String codiceAula, LocalDate data, LocalTime oraBeg, LocalTime oraFin) {
         for (Prenotazione p : archivio.getPrenotazioniArchivio().getLista()) {
             if (p == prenotazione) continue;
-            if (p.siSovrappone(codiceAula, data, oraBeg, oraFin)) {
+            if (codiceAula.equalsIgnoreCase(p.getCodiceAula())
+                && p.siSovrappone(codiceAula, data, oraBeg, oraFin)) {
                 return true;
             }
         }
